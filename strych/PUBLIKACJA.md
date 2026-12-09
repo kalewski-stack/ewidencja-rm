@@ -40,6 +40,20 @@ Link zawiera kod domu, więc wystarczy go otworzyć raz, potem „Dodaj do ekran
 - Na karcie worka jest „Przenieś w inne miejsce”: wybierasz miejsce na mapce albo z listy i półkę, bez przechodzenia całego kreatora. Kartka z kodem nie wymaga wtedy ponownego wydruku, bo nie zawiera miejsca.
 - Mapka ma przycisk „Powiększ mapkę” (przewijana w poziomie, ustawiona na hali), żeby napisy w małych strefach były czytelne.
 
+## Administracja: baza na Dysku Google i edytor (CMS)
+
+Wszystkie dane (worki, miejsca, domownicy, historia zmian) leżą w Twoim arkuszu Google na Dysku. Aplikacja tylko go czyta i zapisuje, więc zawsze masz do niego dostęp bez aplikacji.
+
+**Jednorazowo:** w Apps Script (Rozszerzenia → Apps Script) dodaj plik HTML o nazwie dokładnie `Admin` (Plik → Nowy → Plik HTML) i wklej zawartość `strych/apps-script/Admin.html`. Wklej też nowy `Code.gs`, potem uruchom **Strych → Przygotuj arkusze** i wdróż nową wersję aplikacji internetowej.
+
+Menu **Strych** w arkuszu:
+- **Edytor worków (CMS)**: okno z listą wszystkich worków, wyszukiwaniem i filtrami. Można dodać worek ręcznie (także bez zdjęcia), zmienić dowolne pole (osoby, rozmiar, sezon, miejsce, półka, rzeczy, daty, status), dodać lub usunąć zdjęcia, oznaczyć jako zabrany albo usunąć wpis. Osoby i miejsca wybierasz z list po nazwach, bez identyfikatorów.
+- **Odśwież widok „Widok”**: zakładka „Widok” to czytelna tabela całej bazy (imiona, miejsca, rzeczy, daty, uwagi typu „minął sezon”, miniatura zdjęcia i link do karty w aplikacji) z filtrami. Jest tylko do czytania.
+- **Sprawdź dane**: zakładka „Kontrola” wypisuje problemy (worek bez osoby, nieznane miejsce, worek w miejscu zakazanym, pudełko wyższe niż miejsce, brak zdjęcia lub rozmiaru, powtórzony numer).
+- **Kopia zapasowa teraz**: kopia arkusza w folderze „Strych — kopie zapasowe” (zostaje 12 ostatnich).
+- **Włącz automatykę nocną**: co noc odświeża „Widok”, w niedzielę robi kopię zapasową.
+Zakładki Worki, Strefy i Domownicy możesz też edytować bezpośrednio (mają listy rozwijane na statusie, rodzaju, pudełku i typie miejsca), ale wygodniej przez edytor, bo ten pilnuje poprawności danych.
+
 ## Zasada wyglądu: jeden ekran, krótkie polecenia
 
 Każdy widok ma się mieścić na jednym ekranie telefonu, bez opisów i długich zdań:

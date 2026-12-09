@@ -175,7 +175,7 @@ var API = {
     var znaneOsoby = domownicy_().map(function (d) { return d.id; });
     dla.forEach(function (x) { if (znaneOsoby.indexOf(x) < 0) throw new Error('Nieznany domownik.'); });
     if (!dla.length) throw new Error('Wskaż, dla kogo są te ubrania.');
-    if (!zdj.length) throw new Error('Dodaj przynajmniej jedno zdjęcie.');
+    if (!zdj.length && !u.admin) throw new Error('Dodaj przynajmniej jedno zdjęcie.');
     if (zdj.length > CONFIG.MAX_ZDJEC) throw new Error('Maksymalnie ' + CONFIG.MAX_ZDJEC + ' zdjęcia.');
     zdj.forEach(function (x) { if (!/^[A-Za-z0-9_-]{10,80}$/.test(x)) throw new Error('Zły identyfikator zdjęcia.'); });
     var tagi = (o.tagi || []).filter(function (t) { return CONFIG.TAGI.indexOf(t) >= 0; });
@@ -211,6 +211,13 @@ var API = {
       pola._r = w._r;
       zapisz_('Worki', pola);
       dziennik_(u.imie, id, nowy ? 'wstawiony ponownie' : 'zmieniony', przed + ' -> ' + pola.dla + '|' + pola.strefa + '|' + pola.polka);
+    }
+    if (u.admin) {                 // administrator może ustawić status i daty ręcznie
+      var ww = znajdz_(id);
+      if (o.status === 'strych' || o.status === 'zdjete') { ww.status = o.status; ww.zdjeto = o.status === 'zdjete' ? (o.zdjeto ? dataOk_(o.zdjeto, 'Data zabrania') : (ww.zdjeto || dzis_())) : ''; }
+      if (o.wstawiono) ww.wstawiono = dataOk_(o.wstawiono, 'Data włożenia');
+      if (o.przejrzano !== undefined) ww.przejrzano = o.przejrzano ? dataOk_(o.przejrzano, 'Data sprawdzenia') : '';
+      zapisz_('Worki', ww);
     }
     return worekOut_(znajdz_(id));
   },
@@ -352,6 +359,12 @@ function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).se
 /* ============ MENU W ARKUSZU ============ */
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('Strych')
+    .addItem('Edytor worków (CMS)', 'adminOtworz')
+    .addItem('Odśwież widok „Widok”', 'odswiezWidok')
+    .addItem('Sprawdź dane', 'sprawdzDane')
+    .addItem('Kopia zapasowa teraz', 'kopiaZapasowa')
+    .addItem('Włącz automatykę nocną (widok i kopie)', 'wlaczAutomatyke')
+    .addSeparator()
     .addItem('Przygotuj arkusze (pierwsze uruchomienie)', 'przygotuj')
     .addItem('Pokaż kod domu i link', 'pokazLink')
     .addItem('Wygeneruj nowy kod domu', 'nowyKod')
@@ -371,7 +384,7 @@ function przygotuj() {
                rozmiarUbr: d.ubr || '', rozmiarButy: d.buty || '', rozmiarData: d.ubr ? dzis_() : '' };
     }));
   }
-  folder_();
+  folder_(); formatujArkusze_(); odswiezWidok();
   SpreadsheetApp.getUi().alert('Gotowe. Imiona domowników zmienisz w aplikacji (Ustawienia) albo w zakładce Domownicy.\nKod domu: ' + ustawienie_('KOD', '') + '\nLink do aplikacji z kodem: Strych → Pokaż kod domu i link.');
 }
 function adresApp_() { return ustawienie_('APP_URL', CONFIG.APP_URL); }
@@ -434,4 +447,125 @@ function wlaczPrzypomnienia() {
 }
 function wylaczPrzypomnienia() {
   ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'przypomnijTydzien') ScriptApp.deleteTrigger(t); });
+}
+
+
+/* ============ ADMINISTRACJA (CMS w arkuszu) ============ */
+function adminU_() { var m = ''; try { m = Session.getActiveUser().getEmail(); } catch (e) {} return { id: '', imie: m || 'administrator', admin: true }; }
+function adminBlok_(f) {
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try { return f(); } finally { try { lock.releaseLock(); } catch (x) {} }
+}
+function adminOtworz() {
+  SpreadsheetApp.getUi().showModalDialog(HtmlService.createHtmlOutputFromFile('Admin').setWidth(1180).setHeight(760), 'Strych: edytor worków');
+}
+function adminStart() {
+  return { worki: wiersze_('Worki').map(worekOut_), domownicy: domownicy_(), strefy: strefy_(), tagi: CONFIG.TAGI, rodzaje: CONFIG.RODZAJE, pojemniki: CONFIG.POJEMNIKI,
+           dzis: dzis_(), appUrl: adresApp_(), maxZdjec: CONFIG.MAX_ZDJEC };
+}
+function adminZapisz(o) { return adminBlok_(function () { var w = API.zapiszWorek(adminU_(), o); odswiezWidokCicho_(); return w; }); }
+function adminUsun(id) { return adminBlok_(function () { var r = API.usun(adminU_(), id); odswiezWidokCicho_(); return r; }); }
+function adminZdjecie(id, b64) { return adminBlok_(function () { return API.wgrajZdjecie(adminU_(), id, b64); }); }
+function odswiezWidokCicho_() { try { odswiezWidok(true); } catch (e) {} }
+
+/* ---- czytelny widok całej bazy (zakładka „Widok”, tylko do czytania) ---- */
+function odswiezWidok(cicho) {
+  var ss = ss_(), sh = ss.getSheetByName('Widok') || ss.insertSheet('Widok', 0);
+  var osoby = {}; domownicy_().forEach(function (d) { osoby[d.id] = d.imie; });
+  var strefy = {}; strefy_().forEach(function (z) { strefy[z.id] = z.nazwa; });
+  var url = adresApp_(), d = dzis_(), prog = dodajDni_(d, CONFIG.PRZEGLAD_DNI_PRZED), zal = dodajMies_(d, -CONFIG.ZALEGA_MIES);
+  var naglowki = ['Nr', 'Status', 'Dla', 'Rodzaj', 'Rozmiar', 'Sezon', 'Pudełko', 'Miejsce', 'Rzeczy', 'Włożony', 'Sprawdzony', 'Przypomnienie', 'Uwaga', 'Zdjęcie', 'Karta'];
+  var w = wiersze_('Worki').sort(function (a, b) { return a.id < b.id ? -1 : 1; });
+  var dane = [], formuly = [];
+  w.forEach(function (x) {
+    var ost = x.przejrzano || x.wstawiono, uw = [];
+    if (x.status === 'strych') {
+      przegapione_(x, d).forEach(function (n) { uw.push('minął sezon ' + n); });
+      if (x.przegladDo && x.przegladDo <= d) uw.push('termin minął'); else if (x.przegladDo && x.przegladDo <= prog) uw.push('termin wkrótce');
+      if (ost && ost < zal) uw.push('leży ponad rok');
+    }
+    var miejsce = (strefy[x.strefa] || '') + (x.polka ? (strefy[x.strefa] ? ', ' : '') + (x.polka === 'Podłoga' ? 'podłoga' : 'półka ' + x.polka) : '');
+    dane.push([x.id, x.status === 'strych' ? 'na strychu' : 'zabrany', lista_(x.dla).map(function (i) { return osoby[i] || '?'; }).join(', '), x.rodzaj || 'Odzież',
+               x.rozmiar, lista_(x.tagi).join(', '), x.pojemnik, miejsce, String(x.rzeczy || '').split('|').filter(Boolean).join(', '),
+               x.wstawiono, x.przejrzano, x.przegladDo, uw.join('; ')]);
+    var f = lista_(x.zdjecia)[0];
+    formuly.push([f ? '=IMAGE("https://drive.google.com/thumbnail?id=' + f + '&sz=w200")' : '', url ? '=HYPERLINK("' + url + '#/w/' + x.id + '";"otwórz")' : '']);
+  });
+  sh.clear(); sh.getRange(1, 1, 1, naglowki.length).setValues([naglowki]).setFontWeight('bold').setBackground('#1F6FEB').setFontColor('#FFFFFF');
+  if (dane.length) {
+    sh.getRange(2, 1, dane.length, 13).setNumberFormat('@').setValues(dane).setVerticalAlignment('middle').setWrapStrategy(SpreadsheetApp.WrapStrategy.WRAP);
+    sh.getRange(2, 14, dane.length, 2).setFormulas(formuly);
+    sh.setRowHeights(2, dane.length, 72);
+    sh.getRange(2, 13, dane.length, 1).setFontColor('#C62828').setFontWeight('bold');
+  }
+  sh.setFrozenRows(1); sh.setFrozenColumns(1);
+  var szer = [60, 90, 150, 90, 90, 150, 80, 220, 260, 90, 90, 100, 220, 110, 70];
+  szer.forEach(function (px, i) { sh.setColumnWidth(i + 1, px); });
+  if (sh.getFilter()) sh.getFilter().remove();
+  if (dane.length) sh.getRange(1, 1, dane.length + 1, naglowki.length).createFilter();
+  sh.getRange(dane.length + 3, 1).setValue('Ta zakładka jest tylko do czytania i odświeża się sama. Zmiany wprowadzaj w „Strych → Edytor worków (CMS)”.').setFontColor('#6A6A6A');
+  if (!cicho) { try { SpreadsheetApp.getActive().toast('Widok odświeżony (' + dane.length + ' worków).'); } catch (e) {} }
+}
+
+/* ---- kontrola spójności ---- */
+function sprawdzDane() {
+  var osoby = {}; domownicy_().forEach(function (d) { osoby[d.id] = d; });
+  var strefy = {}; strefy_().forEach(function (z) { strefy[z.id] = z; });
+  var wh = pojemnikiWys_(), widziane = {}, bl = [];
+  wiersze_('Worki').forEach(function (w) {
+    var g = function (t) { bl.push([w.id, t]); };
+    if (widziane[w.id]) g('Powtórzony numer worka.'); widziane[w.id] = 1;
+    if (!/^[A-Z0-9]{1,8}$/.test(w.id)) g('Zły numer worka.');
+    if (!lista_(w.dla).length) g('Brak osoby w polu „dla”.');
+    lista_(w.dla).concat(w.czekaNa ? [w.czekaNa] : []).forEach(function (i) { if (!osoby[i]) g('Nieznana osoba: ' + i + '.'); });
+    if (w.status === 'strych') {
+      if (!w.strefa) g('Worek na strychu bez miejsca.');
+      else if (!strefy[w.strefa]) g('Nieznane miejsce: ' + w.strefa + '.');
+      else {
+        if (strefy[w.strefa].typ === 'zakaz') g('Worek leży w miejscu zakazanym (' + strefy[w.strefa].nazwa + ').');
+        if (strefy[w.strefa].wys > 0 && w.pojemnik && wh[w.pojemnik] > strefy[w.strefa].wys) g('Pudełko (' + wh[w.pojemnik] + ' cm) wyższe niż miejsce (' + strefy[w.strefa].wys + ' cm).');
+      }
+    }
+    if (!lista_(w.zdjecia).length) g('Brak zdjęcia.');
+    if (w.rodzaj !== 'Dom' && !w.rozmiarOd) g('Brak rozmiaru.');
+  });
+  var ss = ss_(), sh = ss.getSheetByName('Kontrola') || ss.insertSheet('Kontrola');
+  sh.clear(); sh.getRange(1, 1, 1, 2).setValues([['Nr worka', 'Problem']]).setFontWeight('bold');
+  if (bl.length) sh.getRange(2, 1, bl.length, 2).setNumberFormat('@').setValues(bl);
+  else sh.getRange(2, 1).setValue('Wszystko w porządku.');
+  sh.setColumnWidth(2, 520); sh.setFrozenRows(1);
+  try { ss.toast(bl.length ? 'Znaleziono ' + bl.length + ' problemów (zakładka Kontrola).' : 'Dane w porządku.'); } catch (e) {}
+  return bl;
+}
+
+/* ---- kopie zapasowe ---- */
+function kopiaZapasowa() {
+  var id = ustawienie_('KOPIE_ID', ''), folder = null;
+  if (id) { try { folder = DriveApp.getFolderById(id); } catch (e) {} }
+  if (!folder) { folder = DriveApp.createFolder('Strych — kopie zapasowe'); ustaw_('KOPIE_ID', folder.getId(), 'folder z kopiami zapasowymi arkusza (nie usuwaj)'); }
+  DriveApp.getFileById(ss_().getId()).makeCopy('Strych — kopia ' + dzis_(), folder);
+  var pliki = []; var it = folder.getFiles(); while (it.hasNext()) pliki.push(it.next());
+  pliki.sort(function (a, b) { return b.getDateCreated() - a.getDateCreated(); });
+  pliki.slice(12).forEach(function (f) { f.setTrashed(true); });          // zostaje 12 ostatnich
+  try { ss_().toast('Kopia zapasowa zapisana w folderze „Strych — kopie zapasowe”.'); } catch (e) {}
+}
+function nocnaAutomatyka() { odswiezWidok(true); if (new Date().getDay() === 0) kopiaZapasowa(); }
+function wlaczAutomatyke() {
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'nocnaAutomatyka') ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger('nocnaAutomatyka').timeBased().everyDays(1).atHour(3).create();
+  SpreadsheetApp.getUi().alert('Włączone. Co noc odświeża się zakładka „Widok”, a w niedzielę powstaje kopia zapasowa arkusza w folderze „Strych — kopie zapasowe” (zostaje 12 ostatnich).');
+}
+
+/* ---- formatowanie zakładek (listy rozwijane, szerokości) ---- */
+function formatujArkusze_() {
+  function lista(sheet, kol, wartosci) {
+    var r = sheet.getRange(2, kol, Math.max(sheet.getMaxRows() - 1, 1), 1);
+    r.setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(wartosci, true).setAllowInvalid(false).build());
+  }
+  function kol(nazwa, pole) { for (var i = 0; i < TAB[nazwa].length; i++) if (TAB[nazwa][i][0] === pole) return i + 1; }
+  var w = tab_('Worki'); lista(w, kol('Worki', 'status'), ['strych', 'zdjete']); lista(w, kol('Worki', 'rodzaj'), CONFIG.RODZAJE); lista(w, kol('Worki', 'pojemnik'), CONFIG.POJEMNIKI);
+  lista(tab_('Strefy'), kol('Strefy', 'typ'), ['skladowanie', 'zakaz']); lista(tab_('Domownicy'), kol('Domownicy', 'rola'), ['osoba', 'wspolne']);
+  Object.keys(TAB).forEach(function (n) { var sh = tab_(n); sh.setFrozenRows(1); sh.getRange(1, 1, 1, TAB[n].length).setBackground('#E7F0FF').setFontWeight('bold'); });
+  w.getRange(1, kol('Worki', 'dla')).setNote('Identyfikatory osób z zakładki Domownicy, rozdzielone przecinkami. Wygodniej edytować w „Strych → Edytor worków (CMS)”.');
+  w.getRange(1, kol('Worki', 'strefa')).setNote('Identyfikator miejsca z zakładki Strefy. Wygodniej edytować w edytorze.');
 }
