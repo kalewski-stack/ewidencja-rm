@@ -48,10 +48,16 @@
   input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid var(--pom);outline-offset:2px}
   ::placeholder{color:#7A8699}
   .chips{display:flex;gap:10px;flex-wrap:wrap}
-  .chip{min-height:50px;padding:10px 18px;border:2px solid var(--piasek);background:var(--biel);border-radius:999px;font:inherit;font-size:18px;font-weight:600;color:var(--grafit);cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:8px}
+  .chip{min-height:50px;padding:10px 18px;border:2px solid var(--piasek);background:var(--biel);border-radius:999px;font:inherit;font-size:18px;font-weight:600;color:var(--grafit);cursor:pointer;white-space:normal;max-width:100%;text-align:left;display:inline-flex;align-items:center;gap:8px}
   .chip[aria-pressed=true]{background:var(--pom);color:#fff;border-color:var(--pom)}
   .chip .kropka{width:12px;height:12px;border-radius:50%;flex:0 0 12px}
   .chip[aria-pressed=true] .kropka{box-shadow:0 0 0 2px #fff}
+  .chips.przewijane .chip{white-space:nowrap}
+  .mapa-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:14px}
+  .mapa-wrap.zoom .mapa{width:210%}
+  .skaner{position:relative}
+  .skaner video{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:18px;background:#000;display:block}
+  .skaner .celownik{position:absolute;left:14%;right:14%;top:22%;bottom:22%;border:4px solid #fff;border-radius:22px;box-shadow:0 0 0 999px rgba(20,33,61,.45);pointer-events:none}
   .chips.przewijane{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px 4px}
   .chips.przewijane::-webkit-scrollbar{display:none}
   .btn{width:100%;min-height:62px;padding:14px 22px;border:2px solid var(--pom);border-radius:18px;background:var(--biel);color:var(--pom);font:inherit;font-size:20px;font-weight:800;cursor:pointer;display:block}
@@ -272,7 +278,7 @@
       <button class="kafel" id="kafelPrzyp" data-idz="przyp" type="button"><span class="ikona"><svg viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 1 1 12 0v6l1.5 2h-15z"/><path d="M10 21h4"/></svg></span><span><b>Przypomnienia</b><span class="opis" id="przypOpis">Na co zwrócić uwagę.</span></span><span class="plakietka hidden" id="przypLicz"></span></button>
     </div>
     <button class="link-maly" data-idz="wiecej" type="button">Więcej: rozmiary, kartki do druku, ustawienia</button>
-    <button class="link-maly hidden" id="skan" type="button" style="margin-top:0">Skanuj kod aparatem</button>
+    <button class="btn hidden" id="skan" type="button" style="margin-top:18px">Skanuj kod na worku</button>
   </section>
 
   <section id="e-wiecej" class="ekran">
@@ -375,6 +381,7 @@
 <div id="arkuszDruk"></div>
 
 <script src="qrcode.js"></script>
+<script src="jsqr.js"></script>
 <script>
 (function () {
   'use strict';
@@ -844,7 +851,8 @@
     if (!S.dane) return;
     var d = S.dane, ed = S.edytujPlan, rzut = d.ust.RZUT_ID;
     $('planEdytuj').textContent = ed ? 'Gotowe' : 'Zmień plan';
-    $('planBox').innerHTML = mapa({ sel: S.wybranaStrefa, licz: !ed, edycja: ed, id: 'mapaGlowna' });
+    $('planBox').innerHTML = '<div class="mapa-wrap' + (S.mapaZoom && !ed ? ' zoom' : '') + '" id="mapaWrap">' + mapa({ sel: S.wybranaStrefa, licz: !ed, edycja: ed, id: 'mapaGlowna' }) + '</div>' + (ed ? '' : '<button class="btn mala" id="mapaZoom" type="button" style="margin-top:10px">' + (S.mapaZoom ? 'Pomniejsz mapkę' : 'Powiększ mapkę') + '</button>');
+    if (S.mapaZoom && !ed) { var mw = $('mapaWrap'); mw.scrollLeft = mw.clientWidth * 0.9; }
     $('planHint').textContent = ed ? 'Przeciągnij palcem po planie, aby narysować strefę (regał, półkę, kąt). Dotknij strefy, aby zmienić nazwę i liczbę półek.' :
       (d.strefy.length ? 'Dotknij miejsca na mapce, a pod spodem zobaczysz listę worków i rzeczy, które tam leżą. Liczba na miejscu = liczba worków.' : 'Plan jest pusty. Dotknij „Zmień plan”, wgraj rzut strychu i narysuj regały albo miejsca.');
     var dod = '';
@@ -1091,6 +1099,7 @@
       if (w._swiezo) h += '<button class="btn primary" data-akcja="etykieta">Wydrukuj kartkę A5</button>';
       else h += '<button class="btn primary" data-akcja="przejrzane">Sprawdziłem, zostaje na strychu</button>';
       h += '<button class="btn dark" data-akcja="zdejmij">Zabrałem ze strychu</button>';
+      h += '<button class="btn" data-akcja="przenies">Przenieś w inne miejsce</button>';
       h += '<div class="row"><button class="btn" data-akcja="edytuj">Zmień</button>' + (w._swiezo ? '<button class="btn" data-akcja="przejrzane">Sprawdziłem</button>' : '<button class="btn" data-akcja="etykieta">Kartka A5</button>') + '</div>';
     } else {
       h += '<button class="btn primary" data-akcja="wstaw">Nowy worek z tym numerem</button>';
@@ -1345,10 +1354,37 @@
     };
   }
   function podmien(w) { var i = S.dane.worki.map(function (x) { return x.id; }).indexOf(w.id); if (i >= 0) S.dane.worki[i] = w; else S.dane.worki.push(w); }
+  function przeniesModal(w) {
+    var P = { strefa: w.strefa, polka: w.polka }, d = S.dane;
+    function rysuj() {
+      var z = strefa(P.strefa), n = z ? z.polek : 4, l = ['Podłoga']; for (var i = 1; i <= n; i++) l.push(String(i)); if (l.indexOf(P.polka) < 0) P.polka = '';
+      var wp = z && z.wys > 0 && w.pojemnik && d.ust.POJEMNIKI_WYS[w.pojemnik] > z.wys;
+      $('modal2').innerHTML = '<h2>Gdzie leży teraz worek #' + e(w.id) + '?</h2><div id="pMapa">' + mapa({ sel: P.strefa, id: 'mapaPrzen' }) + '</div>' +
+        '<p class="hint" style="margin:8px 0 12px">' + (z ? 'Wybrano: <b>' + e(z.nazwa) + '</b>' + (wp ? '<br><span style="color:var(--blad);font-weight:700">Uwaga: pudełko może się tu nie zmieścić (wysokość miejsca ' + z.wys + ' cm).</span>' : '') : 'Dotknij miejsca na mapce.') + '</p>' +
+        '<label for="pSel">Albo wybierz z listy</label><select id="pSel"><option value="">— wybierz miejsce —</option>' + d.strefy.map(function (zz, i) { return zz.typ === 'zakaz' ? '' : '<option value="' + e(zz.id) + '"' + (P.strefa === zz.id ? ' selected' : '') + '>' + (i + 1) + '. ' + e(zz.nazwa) + '</option>'; }).join('') + '</select>' +
+        '<label style="margin-top:16px">Która półka? (liczone od dołu)</label><div class="chips">' + l.map(function (x) { return chip('data-ppolka="' + x + '"', x === 'Podłoga' ? 'Podłoga' : 'Półka ' + x, P.polka === x); }).join('') + '</div>' +
+        '<div id="pMsg"></div><div class="stack" style="margin-top:20px"><button class="btn primary" id="pZapisz" type="button">Zapisz nowe miejsce</button><button class="btn" id="pAnuluj" type="button">Anuluj</button></div>';
+    }
+    rysuj(); $('modal2Bg').classList.add('on');
+    var root = $('modal2');
+    root.onclick = function (ev) {
+      var t = ev.target, b;
+      if ((b = t.closest('#mapaPrzen .strefa'))) { var zz = strefa(b.dataset.z); if (zz.typ === 'zakaz') { $('pMsg').innerHTML = '<div class="msg err">W tym miejscu nic nie kładziemy.</div>'; return; } P.strefa = b.dataset.z; return rysuj(); }
+      if ((b = t.closest('[data-ppolka]'))) { P.polka = P.polka === b.dataset.ppolka ? '' : b.dataset.ppolka; return rysuj(); }
+      if (t.closest('#pAnuluj')) { $('modal2Bg').classList.remove('on'); root.onclick = null; return; }
+      if (t.closest('#pZapisz')) {
+        if (!P.strefa) { $('pMsg').innerHTML = '<div class="msg err">Wybierz miejsce.</div>'; return; }
+        api('przenies', [w.id, P.strefa, P.polka]).then(function (nw) { podmien(nw); $('modal2Bg').classList.remove('on'); root.onclick = null; szczegoly(nw); komunikat('Worek #' + w.id + ' przeniesiony.'); pokazEkran(S.ekran); })
+          .catch(function (er) { $('pMsg').innerHTML = '<div class="msg err">' + e(er.message) + '</div>'; });
+      }
+    };
+    root.onchange = function (ev) { if (ev.target.id === 'pSel') { P.strefa = ev.target.value; rysuj(); } };
+  }
   function akcja(a) {
     var w = worek(S.biezacy); if (!w) return;
     if (a === 'przejrzane') return przypomnienieModal(w);
     if (a === 'edytuj') return formularz({ id: w.id });
+    if (a === 'przenies') return przeniesModal(w);
     if (a === 'wstaw') return formularz({ id: w.id });
     if (a === 'etykieta') { zamknijModal(); S.etTryb = 'opis'; S.etWybrane = [w.id]; return pokazEkran('etykiety'); }
     if (a === 'zdejmij') { if (!confirm('Potwierdź: worek #' + w.id + ' został zdjęty ze strychu. Wpis zostanie w archiwum, a etykietę można użyć ponownie.')) return;
@@ -1361,19 +1397,21 @@
   var strumien = null, petla = null;
   function zatrzymajKamere() { if (petla) { cancelAnimationFrame(petla); petla = null; } if (strumien) { strumien.getTracks().forEach(function (t) { t.stop(); }); strumien = null; } }
   function skanuj() {
-    otworzModal('<div class="glowa"><h2>Skanuj etykietę</h2><button class="zamknij" data-zamknij aria-label="Zamknij">×</button></div><video id="kamera" playsinline muted></video><p class="hint">Skieruj aparat na kod QR na worku.</p>');
-    var det = new BarcodeDetector({ formats: ['qr_code'] });
-    navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }).then(function (s) {
-      strumien = s; var v = $('kamera'); v.srcObject = s; v.play();
-      (function krok() {
+    otworzModal('<div class="glowa"><h2>Skanuj kod na worku</h2><button class="zamknij" data-zamknij aria-label="Zamknij">×</button></div><div class="skaner"><video id="kamera" playsinline muted></video><div class="celownik"></div></div><p class="hint">Skieruj aparat na kod QR. Gdy go zobaczy, sam otworzy worek.</p>');
+    var det = ('BarcodeDetector' in window) ? new BarcodeDetector({ formats: ['qr_code'] }) : null, cv = document.createElement('canvas'), cx = cv.getContext('2d', { willReadFrequently: true }), ostatni = 0;
+    function trafil(txt) { var m = /#\/w\/([A-Za-z0-9]+)/.exec(txt || ''); if (!m) return false; zatrzymajKamere(); otworzWorek(m[1]); return true; }
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 } }, audio: false }).then(function (st) {
+      strumien = st; var v = $('kamera'); v.srcObject = st; v.setAttribute('playsinline', ''); v.play();
+      (function krok(t) {
         petla = requestAnimationFrame(krok);
-        det.detect(v).then(function (wyn) {
-          if (!wyn.length) return;
-          var m = /#\/w\/([A-Za-z0-9]+)/.exec(wyn[0].rawValue);
-          if (m) { zatrzymajKamere(); otworzWorek(m[1]); }
-        }).catch(function () {});
-      })();
-    }).catch(function () { $('modal').insertAdjacentHTML('beforeend', '<div class="msg err">Brak dostępu do aparatu. Zeskanuj etykietę zwykłym aparatem telefonu.</div>'); });
+        if (!v.videoWidth || t - ostatni < 120) return; ostatni = t;
+        if (det) { det.detect(v).then(function (wyn) { if (wyn.length) trafil(wyn[0].rawValue); }).catch(function () {}); return; }
+        var sk = Math.min(1, 640 / v.videoWidth); cv.width = Math.round(v.videoWidth * sk); cv.height = Math.round(v.videoHeight * sk);
+        cx.drawImage(v, 0, 0, cv.width, cv.height);
+        var r = window.jsQR && jsQR(cx.getImageData(0, 0, cv.width, cv.height).data, cv.width, cv.height, { inversionAttempts: 'dontInvert' });
+        if (r) trafil(r.data);
+      })(0);
+    }).catch(function () { $('modal').insertAdjacentHTML('beforeend', '<div class="msg err">Aplikacja nie ma dostępu do aparatu. Zeskanuj kod zwykłym aparatem telefonu albo wpisz numer worka w polu szukania.</div>'); });
   }
 
   /* ---------- logowanie ---------- */
@@ -1416,6 +1454,7 @@
     if ((b = t.closest('[data-akcja]'))) return akcja(b.dataset.akcja);
     if ((b = t.closest('[data-idz]'))) return pokazEkran(b.dataset.idz);
     if (t.closest('#wstecz')) return pokazEkran(RODZIC[S.ekran] || 'home');
+    if (t.closest('#mapaZoom')) { S.mapaZoom = !S.mapaZoom; return renderStrych(); }
     if (t.closest('#planGotowy')) return wstawPlanStrychu(UKLAD_PROSTY);
     if (t.closest('#planSzczegol')) return wstawPlanStrychu(UKLAD);
     if (t.closest('#rozZapisz')) return zapiszRozmiary();
@@ -1526,7 +1565,7 @@
   document.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' && ev.target.id === 'fRzecz') { ev.preventDefault(); dodajRzecz($('modal')); } });
   $('kod').addEventListener('keydown', function (ev) { if (ev.key === 'Enter') $('loginOk').click(); });
 
-  if ('BarcodeDetector' in window && navigator.mediaDevices) $('skan').classList.remove('hidden');
+  if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) $('skan').classList.remove('hidden');
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
   start();
 })();

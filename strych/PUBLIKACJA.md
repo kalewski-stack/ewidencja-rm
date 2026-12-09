@@ -32,6 +32,14 @@ Link zawiera kod domu, więc wystarczy go otworzyć raz, potem „Dodaj do ekran
 2. Po dodaniu worka zakładka **Kartki → Wydrukuj** (A4, skala 100%, bez marginesów, dwie kartki A5 na arkusz). Kartkę przyklej albo przypnij do worka lub kartonu.
 3. Zeskanuj kod zwykłym aparatem telefonu: otworzy się karta worka. Pusty numer otwiera formularz nowego worka.
 
+## Kody QR: skanowanie i przenoszenie
+
+- Zwykły aparat telefonu: skanujesz kod, otwiera się aplikacja z kartą worka. Przy pierwszym skanie na danym telefonie trzeba raz wpisać kod domu (albo wejść najpierw z linku zaproszenia z Ustawień).
+- Skaner w aplikacji: na ekranie startowym „Skanuj kod na worku” działa na Androidzie i iPhonie (na iPhonie przez bibliotekę jsQR w pliku `strych/jsqr.js`, licencja Apache 2.0 w `LICENSE-jsqr.txt`). Aplikacja potrzebuje zgody na aparat.
+- Pusty numer otwiera kreator „Na strych” z tym numerem, a istniejący worek jego kartę.
+- Na karcie worka jest „Przenieś w inne miejsce”: wybierasz miejsce na mapce albo z listy i półkę, bez przechodzenia całego kreatora. Kartka z kodem nie wymaga wtedy ponownego wydruku, bo nie zawiera miejsca.
+- Mapka ma przycisk „Powiększ mapkę” (przewijana w poziomie, ustawiona na hali), żeby napisy w małych strefach były czytelne.
+
 ## Jak się z tego korzysta (ekran startowy)
 
 Po otwarciu są cztery duże przyciski:

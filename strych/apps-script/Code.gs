@@ -226,6 +226,19 @@ var API = {
     return worekOut_(w);
   },
 
+  przenies: function (u, id, strefa, polka) {
+    id = idWorka_(id);
+    var w = znajdz_(id); if (!w) throw new Error('Nie ma takiego worka.');
+    var z = strefy_().filter(function (x) { return x.id === String(strefa); })[0];
+    if (!z) throw new Error('Nieznane miejsce.');
+    if (z.typ === 'zakaz') throw new Error('W miejscu „' + z.nazwa + '” nic nie kładziemy. Wybierz inne miejsce.');
+    var przed = w.strefa + '|' + w.polka;
+    w.strefa = z.id; w.polka = tekst_(polka, 20);      // zmieniono zostaje bez zmian: kartka z kodem nie zawiera miejsca
+    zapisz_('Worki', w);
+    dziennik_(u.imie, id, 'przeniesiony', przed + ' -> ' + w.strefa + '|' + w.polka);
+    return worekOut_(w);
+  },
+
   zdejmij: function (u, id) {
     id = idWorka_(id);
     var w = znajdz_(id); if (!w) throw new Error('Nie ma takiego worka.');
@@ -308,7 +321,7 @@ var API = {
     return { PLAN_SZER: szer, PLAN_DL: dl };
   }
 };
-var ZAPISY = { ustawRzut: 1, ustawPojemniki: 1, wgrajZdjecie: 1, zapiszWorek: 1, przejrzane: 1, zdejmij: 1, usun: 1, zapiszStrefy: 1, zapiszDomownikow: 1, ustawPlan: 1 };
+var ZAPISY = { przenies: 1, ustawRzut: 1, ustawPojemniki: 1, wgrajZdjecie: 1, zapiszWorek: 1, przejrzane: 1, zdejmij: 1, usun: 1, zapiszStrefy: 1, zapiszDomownikow: 1, ustawPlan: 1 };
 
 function folder_() {
   var id = ustawienie_('FOLDER_ID', '');
