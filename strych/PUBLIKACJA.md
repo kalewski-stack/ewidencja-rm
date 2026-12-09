@@ -40,6 +40,16 @@ Link zawiera kod domu, więc wystarczy go otworzyć raz, potem „Dodaj do ekran
 - Na karcie worka jest „Przenieś w inne miejsce”: wybierasz miejsce na mapce albo z listy i półkę, bez przechodzenia całego kreatora. Kartka z kodem nie wymaga wtedy ponownego wydruku, bo nie zawiera miejsca.
 - Mapka ma przycisk „Powiększ mapkę” (przewijana w poziomie, ustawiona na hali), żeby napisy w małych strefach były czytelne.
 
+## Zasada wyglądu: jeden ekran, krótkie polecenia
+
+Każdy widok ma się mieścić na jednym ekranie telefonu, bez opisów i długich zdań:
+- **Ekran startowy**: cztery duże kafle (Na strych, Szukam, Mapka, Przypomnienia), bez podpisów.
+- **Na strych**: pełnoekranowy kreator, jedno pytanie na ekran, przyciski „Wstecz” i „Dalej” zawsze na dole. Miejsce wybierasz na małej mapce z literami stref A–J oraz półce.
+- **Szukam**: jeden ekran z wyborem (czyje, co, sezon, nazwa) i przyciskiem „Pokaż”. Wynik: mapka z numerami obok pierwszego wyniku i dwie następne pozycje.
+- **Mapka**: plan z literami stref, dotknięcie otwiera listę worków w strefie, „Lista miejsc” pokazuje nazwy stref.
+- **Karta worka**: zdjęcie i mapka z miejscem obok siebie, cztery przyciski (Sprawdziłem, Zabrałem, Przenieś, Więcej).
+Listy (Przypomnienia, Kartki) rosną z liczbą pozycji i przewijają się.
+
 ## Jak się z tego korzysta (ekran startowy)
 
 Po otwarciu są cztery duże przyciski:

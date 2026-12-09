@@ -245,6 +245,73 @@
   .strefa-foto{width:100%;max-height:280px;object-fit:cover;border-radius:16px;display:block;margin-bottom:6px}
   .ok-duze{text-align:center;padding:36px 16px;background:var(--ok-jasny);border-radius:var(--r-karta);font-size:24px;font-weight:800;color:var(--ok)}
   #arkuszDruk{display:none}
+  .modal.krokowy{height:100vh;height:100dvh;max-height:100dvh;border-radius:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
+  .krokowy .gorny{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+  .krokowy .gorny .postep-t{margin:0;white-space:nowrap;font-size:16px}
+  .krokowy .gorny .postep-pasek{flex:1;margin:0}
+  .krokowy .zamknij{width:46px;height:46px;flex:0 0 46px;font-size:26px}
+  .krokowy .kroki{flex:1;min-height:0;overflow-y:auto;padding-top:2px}
+  .krokowy .kt{font-size:27px;margin:2px 0 14px}
+  .krokowy .dolne{display:flex;gap:10px;padding-top:8px}
+  .krokowy .dolne .btn{min-height:60px}
+  .krokowy .zdjecia.edycja{margin:0 0 12px;padding:0}
+  .krokowy .foto-przyciski .btn{min-height:56px;font-size:18px}
+  .podsum{font-size:18px;color:var(--szary);margin:0 0 12px;line-height:1.35}
+  .miejsce-l{font-size:22px;font-weight:800;line-height:1.2;margin:8px 0 4px}
+  .meta-l{font-size:16.5px;color:var(--szary);line-height:1.3;margin-bottom:6px}
+  .dwie{display:flex;gap:8px;align-items:stretch}
+  .dwie .foto-box{flex:1;min-width:0;overflow:hidden;border-radius:16px;background:#DFE7F2}
+  .dwie .foto-box .zdjecia{margin:0;padding:0;gap:0;height:100%}
+  .dwie .foto-box img{flex:0 0 100%;width:100%;max-height:none;height:26vh;height:26dvh;object-fit:cover;border-radius:0}
+  .mapa .strefa.lit{font-size:24px;padding:0} .mapa .strefa.lit .wys{display:none}
+  .mapa-mini .strefa.zakaz > span{display:none}
+  .mapa-mini .strefa.zakaz .licz{display:none}
+
+  /* ===== uproszczony układ: każdy widok mieści się na jednym ekranie telefonu ===== */
+  header{padding:8px 14px;padding-top:calc(8px + env(safe-area-inset-top))}
+  header .marka{font-size:24px} header .marka svg{width:32px;height:32px}
+  .wstecz,header .kto{min-height:46px}
+  main{padding:12px 16px 16px}
+  body{padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+  .ekran.on{min-height:calc(100vh - 112px - env(safe-area-inset-top) - env(safe-area-inset-bottom));min-height:calc(100dvh - 112px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+  #e-home.on{display:flex;flex-direction:column}
+  #e-home .kafle{flex:1}
+  #e-home .kafel{flex:1;min-height:84px;max-height:180px;padding:10px 18px}
+  .kafel b{font-size:30px}
+  .kafel .opis,#przypOpis{display:none}
+  .kafel{position:relative} .kafel .plakietka{position:absolute;top:-10px;right:-4px;margin:0;min-width:44px;height:44px;box-shadow:0 2px 8px rgba(20,33,61,.3);border:3px solid var(--bez)}
+  .kafel > span:nth-child(2){min-width:0}
+  .kafel .ikona{flex:0 0 64px;width:64px;height:64px}
+  .link-maly{margin:12px auto 0;padding:8px 16px;font-size:18px}
+  #skan{margin-top:10px !important;min-height:54px;font-size:18px}
+  .tytul.m{font-size:24px;margin:0 2px 6px}
+  .grupa{margin-bottom:8px}
+  @media (max-height:700px){.tytul.m{display:none}.kafel b{font-size:26px}}
+  .grupa .chips{gap:8px}
+  .grupa label{font-size:15px;margin-bottom:6px;color:var(--szary)}
+  .chip.mini{min-height:44px;padding:6px 14px;font-size:17px}
+  .dwa{display:flex;gap:10px} .dwa .btn{flex:1}
+  .przy-dole{background:none;padding:10px 0 calc(6px + env(safe-area-inset-bottom))}
+  .mapa-mini{margin:0 auto}
+  .wiersz{display:flex;align-items:center;gap:12px;width:100%;min-height:72px;padding:8px 10px;margin-bottom:8px;border:0;border-radius:18px;background:var(--biel);box-shadow:var(--cien);font:inherit;color:var(--grafit);text-align:left;cursor:pointer}
+  .wiersz .ranga{flex:0 0 32px;width:32px;height:32px;line-height:32px;font-size:16px;margin:0}
+  .wiersz-t{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}
+  .wiersz-t b{font-size:20px;font-weight:800} .wiersz-t small{font-size:15.5px;color:var(--szary)}
+  .wiersz-t small.pow{color:var(--grafit);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .foto-s{flex:0 0 58px;width:58px;height:58px;border-radius:12px;background:#DFE7F2 center/cover no-repeat}
+  .wynik1{background:var(--biel);border-radius:var(--r-karta);padding:12px;margin:10px 0;box-shadow:var(--cien)}
+  .wynik1 .miejsce{font-size:24px;font-weight:800;line-height:1.15;display:flex;gap:10px;align-items:center}
+  .wynik1 .podtytul{font-size:16.5px;color:var(--szary);margin:2px 0 8px}
+  .fotki.mini{margin:8px 0}
+  .fotki.mini img{aspect-ratio:auto;height:21vh;height:21dvh;object-fit:cover}
+  .przyp{margin-bottom:10px}
+  .przyp .wiersz{margin-bottom:4px}
+  .przyp-akcje .btn{min-height:46px;font-size:17px}
+  .roz-w{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--piasek)}
+  .roz-w b{font-size:19px} .roz-w small{display:block;color:var(--szary);font-size:14px;font-weight:600}
+  .roz-w select{min-height:50px;padding:6px 30px 6px 10px;font-size:18px;background-position:right 8px center}
+  .roz-gl{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:8px;font-size:14px;color:var(--szary);font-weight:700;padding:0 0 2px}
+
 </style>
 </head>
 <body>
@@ -272,12 +339,12 @@
 
   <section id="e-home" class="ekran">
     <div class="kafle">
-      <button class="kafel glowny" id="dodaj" type="button"><span class="ikona"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><span><b>Na strych</b><span class="opis">Dodaj worek lub karton. Poprowadzę Cię krok po kroku.</span></span></button>
-      <button class="kafel" data-idz="szukam" type="button"><span class="ikona"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></span><span><b>Szukam</b><span class="opis">Wybierz, czego szukasz, a pokażę, gdzie to leży.</span></span></button>
-      <button class="kafel" data-idz="strych" type="button"><span class="ikona"><svg viewBox="0 0 24 24"><path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20z"/><path d="M9 4v13.5M15 6.5V20"/></svg></span><span><b>Mapka</b><span class="opis">Plan strychu. Dotknij miejsca, a zobaczysz, co tam leży.</span></span></button>
-      <button class="kafel" id="kafelPrzyp" data-idz="przyp" type="button"><span class="ikona"><svg viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 1 1 12 0v6l1.5 2h-15z"/><path d="M10 21h4"/></svg></span><span><b>Przypomnienia</b><span class="opis" id="przypOpis">Na co zwrócić uwagę.</span></span><span class="plakietka hidden" id="przypLicz"></span></button>
+      <button class="kafel glowny" id="dodaj" type="button"><span class="ikona"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><span><b>Na strych</b></span></button>
+      <button class="kafel" data-idz="szukam" type="button"><span class="ikona"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></span><span><b>Szukam</b></span></button>
+      <button class="kafel" data-idz="strych" type="button"><span class="ikona"><svg viewBox="0 0 24 24"><path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20z"/><path d="M9 4v13.5M15 6.5V20"/></svg></span><span><b>Mapka</b></span></button>
+      <button class="kafel" id="kafelPrzyp" data-idz="przyp" type="button"><span class="ikona"><svg viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 1 1 12 0v6l1.5 2h-15z"/><path d="M10 21h4"/></svg></span><span><b>Przypomnienia</b></span><span class="plakietka hidden" id="przypLicz"></span></button>
     </div>
-    <button class="link-maly" data-idz="wiecej" type="button">Więcej: rozmiary, kartki do druku, ustawienia</button>
+    <button class="link-maly" data-idz="wiecej" type="button">Więcej</button>
     <button class="btn hidden" id="skan" type="button" style="margin-top:18px">Skanuj kod na worku</button>
   </section>
 
@@ -291,33 +358,27 @@
   </section>
 
   <section id="e-szukam" class="ekran">
-    <h1 class="tytul">Czego szukasz?</h1>
-    <div class="card"><label>1. Czyje to jest?</label><div class="chips" id="szOsoby"></div></div>
-    <div class="card"><label>2. Co to jest?</label><div class="chips" id="szRodzaj"></div></div>
-    <div class="card"><label>3. Na jaki sezon?</label><div class="chips" id="szSezon"></div></div>
-    <div class="card"><label for="szRozm">4. Jaki rozmiar?</label><select id="szRozm"></select></div>
-    <div class="card"><label for="szQ">5. Jak to się nazywa? (nieobowiązkowe)</label><input type="search" id="szQ" placeholder="np. czarne kozaki" autocomplete="off"><p class="hint">Możesz napisać całe zdanie, np. „czarne kozaki Ani”.</p><div class="chips" style="margin-top:12px" id="szInne"></div></div>
-    <div class="przy-dole stack"><button class="btn primary" id="szPokaz" type="button">Pokaż, gdzie szukać</button><button class="btn mala" id="szWyczysc" type="button">Wyczyść wybór</button></div>
+    <h1 class="tytul m">Czego szukasz?</h1>
+    <div class="grupa"><label>Czyje</label><div class="chips" id="szOsoby"></div></div>
+    <div class="grupa"><label>Co</label><div class="chips" id="szRodzaj"></div></div>
+    <div class="grupa"><label>Sezon</label><div class="chips" id="szSezon"></div></div>
+    <div class="grupa"><input type="search" id="szQ" placeholder="Nazwa, np. czarne kozaki" autocomplete="off"></div>
+    <div class="przy-dole dwa"><button class="btn" id="szWyczysc" type="button" style="flex:.55">Wyczyść</button><button class="btn primary" id="szPokaz" type="button">Pokaż</button></div>
   </section>
 
   <section id="e-wyniki" class="ekran">
-    <h1 class="tytul">Gdzie szukać</h1>
     <div id="wynikiOpis"></div>
     <div id="wynikiBox"></div>
   </section>
 
   <section id="e-przyp" class="ekran">
-    <h1 class="tytul">Przypomnienia</h1>
     <div id="przypBox"></div>
   </section>
 
   <section id="e-strych" class="ekran">
-    <h1 class="tytul">Mapka strychu</h1>
-    <div class="card">
-      <div class="row" style="align-items:center;margin-bottom:10px"><h3 style="margin:0">Plan strychu</h3><div style="text-align:right"><button class="btn mala" id="planEdytuj">Zmień plan</button></div></div>
-      <div id="planBox"></div>
-      <p class="hint" id="planHint"></p>
-    </div>
+    <div id="planBox"></div>
+    <div class="dwa przy-dole" id="mapaPrzyciski"><button class="btn" id="legendaBtn" type="button">Lista miejsc</button><button class="btn" id="planEdytuj" type="button">Zmień plan</button></div>
+    <p class="hint hidden" id="planHint"></p>
     <div id="planDodatki"></div>
     <div id="strefaLista"></div>
     <div id="strefaLegenda"></div>
@@ -325,7 +386,7 @@
 
   <section id="e-roz" class="ekran">
     <div id="rozLista"></div>
-    <div class="card"><details><summary>Tabela rozmiarów dzieci (orientacyjna)</summary><div id="rozTabela" style="margin-top:10px"></div></details></div>
+    
   </section>
 
   <section id="e-etykiety" class="ekran">
@@ -333,27 +394,27 @@
       <h3>Kartki z kodem QR (format A5)</h3>
       <div class="chips" id="etTryb"></div>
       <div id="etOpis">
-        <p class="hint" style="margin-top:0">Na kartce jest duży kod QR, a nad nim właściciel, sezon z rokiem, rodzaj rzeczy i data. Zaznacz worki do wydrukowania (nowe i zmienione są zaznaczone same).</p>
+        
         <div id="etLista"></div>
         <button class="btn mala" id="etNic" type="button" style="margin-top:10px">Odznacz wszystkie</button>
       </div>
       <div id="etPuste" class="hidden">
-        <p class="hint" style="margin-top:0">Kartki tylko z numerem i liniami do ręcznego wpisania. Opis wydrukujesz po zapisaniu worka.</p>
+        
         <div class="row">
           <div class="field" style="margin:0"><label for="etOd">Od numeru</label><input type="number" id="etOd" min="1" max="9999" inputmode="numeric"></div>
           <div class="field" style="margin:0"><label for="etIle">Ile kartek</label><input type="number" id="etIle" min="1" max="20" inputmode="numeric" value="4"></div>
         </div>
       </div>
       <div class="field" style="margin:0"><label for="etPoz">Zacznij od</label><select id="etPoz"><option value="1">górnej połowy kartki</option><option value="2">dolnej połowy kartki</option></select></div>
-      <div id="etPodglad"></div>
+      
       <button class="btn primary" id="etDrukuj">Wydrukuj</button>
-      <p class="hint">Drukujesz na zwykłym papierze A4, bez marginesów, skala 100%. Na jednej kartce A4 mieszczą się dwie kartki A5 (górna i dolna połowa), przetnij wzdłuż linii przerywanej. Kartkę przyklej taśmą, przypnij albo włóż w folię na worku lub kartonie. Aplikacja zapamiętuje, którą połowę zacząć następnym razem.</p>
+      
     </div>
   </section>
 
   <section id="e-ust" class="ekran">
-    <div class="card stack"><h3>Domownicy</h3><p class="hint" style="margin-top:0">Rok urodzenia pozwala liczyć wiek automatycznie co roku. „Wspólne (dom)” to pozycja na firany, pościel i materiały, które nie należą do nikogo.</p><div id="ustDom"></div></div>
-    <div class="card stack"><h3>Standardowe pojemniki</h3><p class="hint" style="margin-top:0">Trzy rozmiary pudełek i worków. Opis pomaga kupować takie same.</p><div id="ustPoj"></div></div>
+    <div class="card stack"><h3>Domownicy</h3><div id="ustDom"></div></div>
+    <div class="card stack"><h3>Standardowe pojemniki</h3><div id="ustPoj"></div></div>
     <div class="card stack" id="kartaPlan">
       <h3>Wymiary strychu (jeśli nie ma rzutu)</h3>
       <div class="row">
@@ -364,13 +425,13 @@
     </div>
     <div class="card stack">
       <h3>Dodaj telefon domownika</h3>
-      <p class="hint" style="margin-top:0">Domownik skanuje ten kod swoim aparatem, otwiera się aplikacja już z kodem domu. Potem „Dodaj do ekranu głównego”.</p>
+      
       <div class="qr-box" id="zapros"></div>
       <button class="btn" id="kopiujLink">Skopiuj link zaproszenia</button>
     </div>
     <div class="card stack">
       <h3>Przypomnienia</h3>
-      <p class="hint" style="margin-top:0">Worki z terminem przeglądu są oznaczone w aplikacji. Dodatkowo co poniedziałek rano przychodzi e-mail z listą, jeśli coś czeka (włączasz to raz w arkuszu: menu <b>Strych → Włącz przypomnienia e-mail</b>, adresy wpisujesz poniżej przy domownikach).</p>
+      
     </div>
     <div class="card stack"><button class="btn" id="wyloguj">Wyloguj z tego telefonu</button></div>
   </section>
@@ -702,20 +763,17 @@
     var gr = przypomnieniaDane(), n = gr.przegapione.length + gr.przeglad.length + gr.pasuje.length + gr.zamale.length + gr.zalega.length + (rozmiaryStare().length ? 1 : 0);
     $('przypLicz').classList.toggle('hidden', !n); $('przypLicz').textContent = n;
     $('kafelPrzyp').classList.toggle('alert', n > 0);
-    $('przypOpis').textContent = n ? 'Coś czeka na Twoją decyzję. Dotknij, żeby zobaczyć.' : 'Wszystko w porządku. Nic nie wymaga uwagi.';
   }
 
   /* ---------- Szukam: wybór, czego szukasz ---------- */
   function renderSzukam() {
     if (!S.dane) return;
-    var d = S.dane, z = S.sz, h = chip('data-szos=""', 'Wszystkich', !z.osoba);
-    d.domownicy.forEach(function (o) { h += chip('data-szos="' + e(o.id) + '"', o.imie, z.osoba === o.id, o.kolor); });
+    var d = S.dane, z = S.sz, h = chip('data-szos=""', 'Wszyscy', !z.osoba).replace('class="chip"', 'class="chip mini"');
+    d.domownicy.forEach(function (o) { h += chip('data-szos="' + e(o.id) + '"', (o.rola === 'wspolne' ? 'Wspólne' : o.imie), z.osoba === o.id, o.kolor).replace('class="chip"', 'class="chip mini"'); });
     $('szOsoby').innerHTML = h;
-    $('szRodzaj').innerHTML = [['', 'Wszystko'], ['Odzież', 'Ubrania'], ['Obuwie', 'Buty'], ['Dom', 'Dom: firany, pościel']].map(function (r) { return chip('data-szrod="' + r[0] + '"', r[1], z.rodzaj === r[0]); }).join('');
-    $('szSezon').innerHTML = chip('data-szsez=""', 'Dowolny', !z.sezon) + SEZ4.map(function (n) { return chip('data-szsez="' + n + '"', n, z.sezon === n); }).join('');
-    $('szRozm').innerHTML = opcjeRozmiarow(z.rozmiar);
+    $('szRodzaj').innerHTML = [['', 'Wszystko'], ['Odzież', 'Ubrania'], ['Obuwie', 'Buty'], ['Dom', 'Dom']].map(function (r) { return chip('data-szrod="' + r[0] + '"', r[1], z.rodzaj === r[0]).replace('class="chip"', 'class="chip mini"'); }).join('');
+    $('szSezon').innerHTML = chip('data-szsez=""', 'Dowolny', !z.sezon).replace('class="chip"', 'class="chip mini"') + SEZ4.map(function (n) { return chip('data-szsez="' + n + '"', n, z.sezon === n).replace('class="chip"', 'class="chip mini"'); }).join('');
     $('szQ').value = z.q;
-    $('szInne').innerHTML = chip('data-szzd="1"', 'Pokaż też to, co zabrano ze strychu', z.zdjete);
   }
   function listaSzukam() {
     var z = S.sz;
@@ -737,59 +795,58 @@
     if (z.q.trim()) t.push('„' + z.q.trim() + '”');
     return t.length ? t.join(' · ') : 'wszystko';
   }
-  function kartaWynik(x, i) {
+  function propMapy() { var u = S.dane.ust; return (u.RZUT_ID && u.RZUT_PROP > 0) ? Math.max(.3, Math.min(3, u.RZUT_PROP)) : Math.max(.55, Math.min(1.5, u.PLAN_DL / u.PLAN_SZER)); }
+  function mapaMini(o, vh, extra) { return '<div class="mapa-mini" style="width:min(100%,' + (vh / propMapy()).toFixed(1) + 'dvh)' + (extra || '') + '">' + mapa(o) + '</div>'; }
+  function wierszWyniku(x, i) {
+    var w = x.w;
+    return '<button class="wiersz" type="button" data-otworz="' + e(w.id) + '"><span class="ranga">' + (i + 1) + '</span><span class="wiersz-t"><b>' + e(miejsceTekst(w) || 'miejsce nieustawione') + '</b><small>' + e(opisKrotki(w)) + '</small></span><span class="foto-s" style="background-image:url(\'' + foto(w.zdjecia[0], 160) + '\')"></span></button>';
+  }
+  function kartaWynik(x) {
     var w = x.w, z = strefa(w.strefa);
-    return '<div class="wynik"><div style="display:flex;gap:12px;align-items:center"><span class="ranga" style="width:42px;height:42px;line-height:42px;font-size:21px;margin:0;flex:0 0 42px">' + (i + 1) + '</span><div><div class="miejsce">' + e(miejsceTekst(w) || 'miejsce nieustawione') + '</div><div class="podtytul">' + e(opisKrotki(w)) + '</div></div></div>' +
-      '<div class="fotki"><figure><img src="' + foto(w.zdjecia[0], 700) + '" alt="Zawartość worka" loading="lazy"><figcaption>Zawartość worka #' + e(w.id) + '</figcaption></figure>' + (z && z.zdjecie ? '<figure><img src="' + foto(z.zdjecie, 700) + '" alt="Miejsce" loading="lazy"><figcaption>Tak wygląda to miejsce</figcaption></figure>' : '') + '</div>' +
-      (x.pow && x.pow.length ? '<div class="meta"><b>Dlaczego tu:</b> ' + e(x.pow.join(' · ')) + (x.pewne && x.wlasc ? '' : '') + '</div>' : '') +
-      '<div class="pills" style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">' + pillsWorka(w) + '</div>' +
-      '<button class="btn" data-otworz="' + e(w.id) + '" type="button" style="margin-top:14px">Otwórz kartę worka</button></div>';
+    return '<div class="wynik1" style="flex:1;min-width:0;margin:0;padding:10px"><div class="miejsce" style="font-size:21px"><span class="ranga" style="width:30px;height:30px;line-height:30px;font-size:15px;margin:0;flex:0 0 30px">1</span><span>' + e(miejsceTekst(w) || 'miejsce nieustawione') + '</span></div><div class="podtytul" style="font-size:15px;margin:4px 0 6px">' + e(opisKrotki(w)) + '</div>' +
+      '<div class="fotki" style="margin:0 0 8px;gap:6px"><figure><img src="' + foto(w.zdjecia[0], 400) + '" alt="Zawartość" loading="lazy" style="height:15vh;height:15dvh;aspect-ratio:auto;object-fit:cover"></figure>' + (z && z.zdjecie ? '<figure><img src="' + foto(z.zdjecie, 400) + '" alt="Miejsce" loading="lazy" style="height:15vh;height:15dvh;aspect-ratio:auto;object-fit:cover"></figure>' : '') + '</div>' +
+      '<button class="btn" data-otworz="' + e(w.id) + '" type="button" style="min-height:50px;font-size:17px">Otwórz</button></div>';
   }
   function renderWyniki() {
     if (!S.dane) return;
     var lista = listaSzukam(), q = S.sz.q.trim(), wyn, info = [];
-    if (q) { var sm = szukajSmart(q, lista); wyn = sm.wyniki; info = sm.info; if (S.sz.zdjete) lista.filter(function (w) { return w.status !== 'strych'; }).forEach(function (w) { if (norm([imionaDla(w), w.rzeczy.join(' '), w.opis].join(' ')).indexOf(norm(q)) >= 0) wyn.push({ w: w, sc: 0, pow: ['zabrane ze strychu'], pewne: false, wlasc: true }); }); }
+    if (q) { var sm = szukajSmart(q, lista); wyn = sm.wyniki; info = sm.info; }
     else wyn = lista.map(function (w) { return { w: w, sc: 0, pow: [], pewne: false, wlasc: true }; }).sort(function (a, b) {
       var pa = wymagaUwagi(a.w) ? 0 : 1, pb = wymagaUwagi(b.w) ? 0 : 1; return pa - pb || b.w.zmieniono.localeCompare(a.w.zmieniono); });
-    var top = wyn.slice(0, 3), reszta = wyn.slice(3, 20), h = '';
-    $('wynikiOpis').innerHTML = '<p class="wyniki-info" style="margin-top:-6px">Wybrano: <b>' + e(podsumowanieWyboru()) + '</b>' + (info.length ? '<br>Rozpoznano: ' + e(info.join(' · ')) : '') + '</p>';
-    if (!wyn.length) { $('wynikiBox').innerHTML = '<div class="pusto">Nic nie znalazłem.<br>Wróć i wybierz mniej warunków albo wpisz samą nazwę rzeczy.</div><button class="btn primary" data-idz="szukam" type="button">Zmień wybór</button>'; return; }
-    var nrMap = {}, sels = [];
-    top.forEach(function (x, i) { if (x.w.strefa && x.w.status === 'strych' && !nrMap[x.w.strefa]) { nrMap[x.w.strefa] = i + 1; sels.push(x.w.strefa); } });
-    if (sels.length) h += '<div class="card" style="padding:12px">' + mapa({ sels: sels, nr: nrMap, id: 'mapaWyniki' }) + '<p class="hint" style="margin-bottom:0">Numery na mapce odpowiadają wynikom poniżej.</p></div>';
-    h += '<p class="wyniki-info">' + (q && top[0] && top[0].pewne && top[0].wlasc ? 'Ta rzecz jest zapisana w worku nr 1.' : (q ? 'Najbardziej prawdopodobne miejsca:' : 'Pasujące worki (' + wyn.length + '):')) + '</p>';
-    h += top.map(kartaWynik).join('');
-    if (reszta.length) h += '<h3 class="grupa-t">Dalsze możliwości</h3>' + reszta.map(function (x) { return kartaWorka(x.w, x); }).join('');
-    h += '<button class="btn" data-idz="szukam" type="button" style="margin-top:8px">Zmień wybór</button>';
+    $('wynikiOpis').innerHTML = '<p class="wyniki-info" style="margin:0 2px 8px">' + e(podsumowanieWyboru()) + '</p>';
+    if (!wyn.length) { $('wynikiBox').innerHTML = '<div class="pusto">Nic nie znalazłem.</div><button class="btn primary" data-idz="szukam" type="button">Zmień wybór</button>'; return; }
+    var top = wyn.slice(0, 3), reszta = wyn.slice(3, 20), nrMap = {}, sels = [], h = '';
+    top.forEach(function (x, i) { if (x.w.strefa && !nrMap[x.w.strefa]) { nrMap[x.w.strefa] = i + 1; sels.push(x.w.strefa); } });
+    h += '<div class="dwie" style="align-items:flex-start;margin:0 0 10px">' + (sels.length ? mapaMini({ sels: sels, nr: nrMap, id: 'mapaWyniki' }, 36, ';flex:0 0 42%;margin:0') : '') + kartaWynik(top[0]) + '</div>' + top.slice(1).map(function (x, i) { return wierszWyniku(x, i + 1); }).join('');
+    if (reszta.length) h += S.wiecejWyn ? reszta.map(function (x, i) { return wierszWyniku(x, i + 3); }).join('') : '<button class="btn mala" id="wiecejWyn" type="button">Pokaż więcej (' + reszta.length + ')</button>';
     $('wynikiBox').innerHTML = h;
   }
 
   /* ---------- Przypomnienia ---------- */
   function powodyTxt(w) {
     var o = ocena(w), t = [];
-    if (o.przegapione.length) t.push('Minął sezon: ' + o.przegapione.join(', ') + ', a worek nie był ruszany.');
-    if (o.przeglad) t.push('Minął termin sprawdzenia (' + pl(w.przegladDo) + ').');
-    if (o.rozm && o.rozm.t === 'pasuje') t.push((o.rozm.nazwa ? o.rozm.nazwa + ': ' : '') + 'rozmiar pasuje na obecny, więc warto wyjąć.');
-    if (o.rozm && o.rozm.t === 'zamale') t.push((o.rozm.nazwa ? o.rozm.nazwa + ': ' : '') + 'rozmiar jest już za mały. Do oddania?');
-    if (o.zalega) t.push('Leży na strychu od ' + pl(w.przejrzano || w.wstawiono) + ' i nikt go nie sprawdzał.');
-    if (!t.length && o.wkrotce) t.push('Wkrótce termin sprawdzenia: ' + pl(w.przegladDo) + '.');
+    if (o.przegapione.length) t.push('Minął sezon: ' + o.przegapione.join(', ') + '.');
+    if (o.przeglad) t.push('Termin minął ' + pl(w.przegladDo) + '.');
+    if (o.rozm && o.rozm.t === 'pasuje') t.push((o.rozm.nazwa ? o.rozm.nazwa + ': ' : '') + 'rozmiar już pasuje.');
+    if (o.rozm && o.rozm.t === 'zamale') t.push((o.rozm.nazwa ? o.rozm.nazwa + ': ' : '') + 'za małe, do oddania?');
+    if (o.zalega) t.push('Leży od ' + pl(w.przejrzano || w.wstawiono) + '.');
+    if (!t.length && o.wkrotce) t.push('Termin ' + pl(w.przegladDo) + '.');
     return t;
   }
   function kartaPrzyp(w) {
-    return '<div class="worek" style="display:block;cursor:default"><button class="worek" type="button" data-id="' + e(w.id) + '" style="box-shadow:none;padding:0;margin:0 0 6px;background:none"><div class="foto" style="background-image:url(\'' + foto(w.zdjecia[0], 240) + '\')"></div><div class="tresc"><div class="nr">#' + e(w.id) + '</div><div class="dla">' + e(imionaDla(w)) + '</div><div class="meta">' + e([rodzajA5(w), rozmiarTxt(w), miejsceTekst(w) || 'miejsce nieustawione'].filter(Boolean).join(' · ')) + '</div></div></button>' +
-      '<div class="powod" style="margin:6px 0 0">' + powodyTxt(w).map(function (x) { return e(x); }).join('<br>') + '</div>' +
+    return '<div class="przyp"><button class="wiersz" type="button" data-otworz="' + e(w.id) + '"><span class="foto-s" style="background-image:url(\'' + foto(w.zdjecia[0], 160) + '\')"></span><span class="wiersz-t"><b>#' + e(w.id) + ' ' + e(imionaDla(w)) + '</b><small>' + e(miejsceTekst(w) || 'miejsce nieustawione') + '</small><small class="pow">' + powodyTxt(w).map(e).join(' ') + '</small></span></button>' +
       '<div class="przyp-akcje"><button class="btn" type="button" data-szybka="przejrzane" data-id="' + e(w.id) + '">Sprawdziłem</button><button class="btn dark" type="button" data-szybka="zdejmij" data-id="' + e(w.id) + '">Zabrałem</button></div></div>';
   }
   function renderPrzyp() {
     if (!S.dane) return;
     var gr = przypomnieniaDane(), stare = rozmiaryStare(), h = '', n = 0;
-    var def = [['przegapione', 'Minął sezon, a worek leży', 'Te rzeczy były na sezon, który już minął. Zdecyduj: wyjąć czy zostawić.'], ['przeglad', 'Czas sprawdzić', 'Minął termin, który sam ustawiłeś.'], ['pasuje', 'Pasuje na obecny rozmiar', 'Dziecko urosło do tego rozmiaru. Warto wyjąć.'], ['zamale', 'Za małe', 'Rozmiar jest już za mały. Może oddać albo przekazać dalej?'], ['zalega', 'Leży za długo', 'Ponad rok bez sprawdzenia.'], ['wkrotce', 'Wkrótce termin', 'Niedługo trzeba będzie sprawdzić.']];
-    if (stare.length) { n++; h += '<button class="baner info" data-idz="roz" type="button"><span><b>Sprawdź rozmiary dzieci</b><br><span>' + e(stare.map(function (o) { return o.imie; }).join(', ')) + ' — czy nie wyrosły?</span></span><b>›</b></button>'; }
+    var def = [['przegapione', 'Minął sezon'], ['przeglad', 'Czas sprawdzić'], ['pasuje', 'Pasuje rozmiar'], ['zamale', 'Za małe'], ['zalega', 'Leży za długo'], ['wkrotce', 'Wkrótce termin']];
+    if (stare.length) { n++; h += '<button class="baner info" data-idz="roz" type="button"><span><b>Sprawdź rozmiary dzieci</b></span><b>›</b></button>'; }
     def.forEach(function (g) {
       var l = gr[g[0]]; if (!l.length) return; n += l.length;
-      h += '<h3 class="grupa-t">' + e(g[1]) + ' (' + l.length + ')<small>' + e(g[2]) + '</small></h3>' + l.map(kartaPrzyp).join('');
+      h += '<h3 class="grupa-t" style="margin:14px 2px 8px;font-size:21px">' + e(g[1]) + ' (' + l.length + ')</h3>' + l.map(kartaPrzyp).join('');
     });
-    $('przypBox').innerHTML = n ? h : '<div class="ok-duze">Wszystko w porządku.<br><span style="font-size:18px;font-weight:600">Nic nie wymaga uwagi.</span></div>';
+    $('przypBox').innerHTML = n ? h : '<div class="ok-duze">Wszystko w porządku</div>';
   }
 
   /* ---------- rozmiary ---------- */
@@ -798,21 +855,15 @@
   }
   function renderRoz() {
     if (!S.dane) return;
-    var d = S.dane, h = '', gr = plusMies(dzis(), -10);
-    h += '<p class="hint" style="margin:0 4px 12px">Raz w roku (najlepiej przed sezonem jesiennym) sprawdź rozmiary. Aplikacja sama zaznaczy worki, które już pasują albo są za małe.</p>';
-    d.domownicy.filter(function (o) { return o.rola !== 'wspolne'; }).forEach(function (o) {
+    var d = S.dane, gr = plusMies(dzis(), -10), h = '<div class="roz-gl"><span></span><span>Ubrania</span><span>Buty</span></div>';
+    var lista = d.domownicy.filter(function (o) { var w = wiek(o); return o.rola !== 'wspolne' && (S.pokazDoroslych || (w !== null && w < 18)); });
+    lista.forEach(function (o) {
       var wk = wiek(o), typ = wk !== null ? typowy(wk) : null, stary = wk !== null && wk < 18 && (!o.rozmiarData || o.rozmiarData < gr);
-      h += '<div class="card stack"><div class="row" style="align-items:center"><h3 style="margin:0"><span class="kropka" style="background:' + o.kolor + '"></span>' + e(o.imie) + '</h3><div style="text-align:right;font-size:14px;color:var(--szary)">' + (wk !== null ? 'ur. ' + e(o.rokUr) + ' · ' + wk + ' ' + latTxt(wk) : 'dorosły') + '</div></div>' +
-        '<div class="row"><div><label>Ubrania</label><select data-roz="' + e(o.id) + '" data-r="ubr">' + opcjeSel(UBR, o.rozmiarUbr) + '</select></div><div><label>Buty (EU)</label><select data-roz="' + e(o.id) + '" data-r="buty">' + opcjeSel(BUTY, o.rozmiarButy) + '</select></div></div>' +
-        (typ ? '<p class="hint" style="margin:0">Typowo w tym wieku: ubrania ' + typ[2] + ', buty ' + typ[3] + ' (orientacyjnie).</p>' : '') +
-        '<p class="hint" style="margin:0' + (stary ? ';color:var(--pom2);font-weight:600' : '') + '">' + (o.rozmiarData ? 'Ostatnia aktualizacja: ' + pl(o.rozmiarData) : 'Rozmiary jeszcze nie wpisane') + (stary ? ' — czas sprawdzić' : '') + '</p></div>';
+      h += '<div class="roz-w"><span><b>' + e(o.imie) + '</b><small' + (stary ? ' style="color:var(--pom2)"' : '') + '>' + (wk !== null ? wk + ' ' + latTxt(wk) : 'dorosły') + (typ ? ' · typ. ' + typ[2] : '') + '</small></span>' +
+        '<select data-roz="' + e(o.id) + '" data-r="ubr" aria-label="Ubrania">' + opcjeSel(UBR, o.rozmiarUbr) + '</select><select data-roz="' + e(o.id) + '" data-r="buty" aria-label="Buty">' + opcjeSel(BUTY, o.rozmiarButy) + '</select></div>';
     });
-    h += '<button class="btn primary" id="rozZapisz" type="button">Zapisz rozmiary</button>';
+    h += '<div class="przy-dole stack"><button class="btn primary" id="rozZapisz" type="button">Zapisz</button><button class="btn mala" id="rozDorosli" type="button">' + (S.pokazDoroslych ? 'Tylko dzieci' : 'Pokaż dorosłych') + '</button></div>';
     $('rozLista').innerHTML = h;
-    $('rozTabela').innerHTML = '<table class="tab-roz"><tr><th>Wiek</th><th>Ubrania (cm)</th><th>Buty (EU)</th></tr>' + TABELA.map(function (r) {
-      var biez = d.domownicy.some(function (o) { var w = wiek(o), t = w !== null ? typowy(w) : null; return t === r; });
-      return '<tr' + (biez ? ' class="biez"' : '') + '><td>' + r[1] + '</td><td>' + r[2] + '</td><td>' + r[3] + '</td></tr>'; }).join('') +
-      '</table><p class="hint">Pogrubione wiersze to obecny wiek Twoich dzieci. Dorośli: XS, S, M, L, XL, XXL. To tabela orientacyjna, o tym, co pasuje, decyduje rozmiar wpisany powyżej.</p>';
   }
   function zapiszRozmiary() {
     var lista = S.dane.domownicy.map(function (o) { return JSON.parse(JSON.stringify(o)); });
@@ -823,7 +874,7 @@
     return api('zapiszDomownikow', [lista]).then(function (l) {
       S.dane.domownicy = l;
       var p = 0, z = 0; S.dane.worki.forEach(function (w) { var r = ocena(w).rozm; if (r && r.t === 'pasuje') p++; if (r && r.t === 'zamale') z++; });
-      komunikat('Zapisano rozmiary. Pasuje teraz: ' + p + ', za małych: ' + z + '. Zobacz je w Garderobie (filtry „Pasuje teraz” i „Za małe”).');
+      komunikat('Zapisano. Pasuje teraz: ' + p + ', za małe: ' + z + '.');
       renderRoz();
     }).catch(function (er) { komunikat(er.message, true); });
   }
@@ -839,7 +890,7 @@
     var h = '<div class="mapa' + (o.edycja ? ' edycja' : '') + (rzut ? ' zrzutem' : '') + '" id="' + (o.id || 'mapa') + '" style="padding-top:' + prop + '%">';
     if (rzut) h += '<img class="rzut" src="' + foto(ust.RZUT_ID, 1600) + '" alt="Rzut strychu" draggable="false">';
     d.strefy.forEach(function (z, zi) {
-      h += '<button type="button" class="strefa' + (z.w * z.h < 42 ? ' mikro' : '') + (z.w < 22 || z.h < 14 ? ' mala' : '') + (z.typ === 'zakaz' ? ' zakaz' : z.wys > 0 && z.wys <= 130 ? ' niska' : '') + (sels.indexOf(z.id) >= 0 ? ' sel' : '') + '" data-z="' + e(z.id) + '"' + tyt(z) + ' style="left:' + z.x + '%;top:' + z.y + '%;width:' + z.w + '%;height:' + z.h + '%"' + (o.edycja ? ' tabindex="-1"' : '') + '>' + (o.nr && o.nr[z.id] ? '<span class="numer">' + o.nr[z.id] + '</span>' : '') + '<span class="n0">' + (zi + 1) + '</span><span>' + e(krotka(z.nazwa)) + (z.typ === 'zakaz' ? '' : z.wys > 0 ? '<small class="wys">wys. ' + z.wys + ' cm</small>' : '') + '</span>' + (licz[z.id] ? '<span class="licz">' + licz[z.id] + '</span>' : '') + '</button>';
+      h += '<button type="button" class="strefa' + (/^[A-Z] /.test(z.nazwa) ? ' lit' : (z.w * z.h < 42 ? ' mikro' : '')) + (z.w < 22 || z.h < 14 ? ' mala' : '') + (z.typ === 'zakaz' ? ' zakaz' : z.wys > 0 && z.wys <= 130 ? ' niska' : '') + (sels.indexOf(z.id) >= 0 ? ' sel' : '') + '" data-z="' + e(z.id) + '"' + tyt(z) + ' style="left:' + z.x + '%;top:' + z.y + '%;width:' + z.w + '%;height:' + z.h + '%"' + (o.edycja ? ' tabindex="-1"' : '') + '>' + (o.nr && o.nr[z.id] ? '<span class="numer">' + o.nr[z.id] + '</span>' : '') + (/^[A-Z] /.test(z.nazwa) ? '' : '<span class="n0">' + (zi + 1) + '</span>') + '<span>' + e(/^[A-Z] /.test(z.nazwa) ? z.nazwa.charAt(0) : krotka(z.nazwa)) + (z.typ === 'zakaz' || /^[A-Z] /.test(z.nazwa) ? '' : z.wys > 0 ? '<small class="wys">wys. ' + z.wys + ' cm</small>' : '') + '</span>' + (licz[z.id] ? '<span class="licz">' + licz[z.id] + '</span>' : '') + '</button>';
     });
     return h + '</div>';
   }
@@ -851,26 +902,33 @@
     if (!S.dane) return;
     var d = S.dane, ed = S.edytujPlan, rzut = d.ust.RZUT_ID;
     $('planEdytuj').textContent = ed ? 'Gotowe' : 'Zmień plan';
-    $('planBox').innerHTML = '<div class="mapa-wrap' + (S.mapaZoom && !ed ? ' zoom' : '') + '" id="mapaWrap">' + mapa({ sel: S.wybranaStrefa, licz: !ed, edycja: ed, id: 'mapaGlowna' }) + '</div>' + (ed ? '' : '<button class="btn mala" id="mapaZoom" type="button" style="margin-top:10px">' + (S.mapaZoom ? 'Pomniejsz mapkę' : 'Powiększ mapkę') + '</button>');
-    if (S.mapaZoom && !ed) { var mw = $('mapaWrap'); mw.scrollLeft = mw.clientWidth * 0.9; }
-    $('planHint').textContent = ed ? 'Przeciągnij palcem po planie, aby narysować strefę (regał, półkę, kąt). Dotknij strefy, aby zmienić nazwę i liczbę półek.' :
-      (d.strefy.length ? 'Dotknij miejsca na mapce, a pod spodem zobaczysz listę worków i rzeczy, które tam leżą. Liczba na miejscu = liczba worków.' : 'Plan jest pusty. Dotknij „Zmień plan”, wgraj rzut strychu i narysuj regały albo miejsca.');
+    $('planBox').innerHTML = ed ? mapa({ licz: false, edycja: true, id: 'mapaGlowna' }) : mapaMini({ licz: true, id: 'mapaGlowna' }, 60);
+    $('legendaBtn').classList.toggle('hidden', ed || !d.strefy.length);
+    $('planHint').classList.toggle('hidden', !ed); $('planHint').textContent = ed ? 'Przeciągnij palcem po planie, żeby narysować miejsce. Dotknij miejsca, żeby je zmienić.' : '';
     var dod = '';
     if (ed) dod += '<div class="card stack"><h3>Rzut strychu</h3><button class="btn primary" id="planGotowy" type="button">Wstaw plan strychu: strefy A–J (proste)</button><button class="btn" id="planSzczegol" type="button">Wstaw plan szczegółowy (39 miejsc)</button><p class="hint" style="margin-top:0">Proste: obrys strychu z 10 dużymi strefami (A–J), kominem i wejściem. Szczegółowe: osobne miejsca na każdą rzecz z rysunku. Potem możesz poprawić każde miejsce. Możesz też wgrać własny rzut i narysować miejsca palcem.</p><button class="btn" id="rzutWgraj" type="button">' + (rzut ? 'Zmień rzut' : 'Wgraj rzut') + '</button>' + (rzut ? '<button class="btn danger" id="rzutUsun" type="button">Usuń rzut</button>' : '') + '<input type="file" id="inRzut" accept="image/*" class="hidden"></div>';
     if (ed && !d.strefy.length) dod += '<div class="card"><button class="btn" id="szybkiStart">Wstaw przykładowy układ (2 regały, środek, przy włazie)</button></div>';
     if (ed && d.strefy.length) dod += '<div class="card"><h3>Strefy</h3>' + d.strefy.map(function (z) {
       return '<div class="wiersz-strefy"><span><b style="color:var(--pom)">' + (d.strefy.indexOf(z) + 1) + '.</b> ' + e(z.nazwa) + '<br><small style="color:var(--szary)">' + (z.typ === 'zakaz' ? 'nic nie kładziemy' : polekTxt(z.polek) + (z.wys > 0 ? ', wys. ' + z.wys + ' cm' : '')) + '</small></span><button class="btn mala" data-zmien="' + e(z.id) + '">Edytuj</button><button class="btn mala danger" data-usunz="' + e(z.id) + '">Usuń</button></div>'; }).join('') + '</div>';
     $('planDodatki').innerHTML = dod;
-    var lista = '';
-    if (!ed && S.wybranaStrefa) {
-      var z = strefa(S.wybranaStrefa), ws = d.worki.filter(function (w) { return w.status === 'strych' && w.strefa === S.wybranaStrefa; });
-      if (z && z.typ === 'zakaz') lista = '<div class="msg err" style="margin-top:8px"><b>' + e(z.nazwa) + '</b><br>Tu nic nie kładziemy.</div>';
-      else lista = '<h3 class="grupa-t" style="margin-top:8px">' + e(z ? z.nazwa : '') + ' (' + ws.length + ')<small>' + (z ? polekTxt(z.polek) + ' i podłoga' + (z.wys > 0 ? ' · wysokość do ' + z.wys + ' cm' : '') : '') + '</small></h3>' + (z && z.zdjecie ? '<img class="strefa-foto" src="' + foto(z.zdjecie, 800) + '" alt="Zdjęcie miejsca"><p class="hint" style="margin:0 4px 12px">Tak wygląda to miejsce.</p>' : '') + (ws.length ? ws.map(kartaRzeczy).join('') : '<div class="pusto">Nic tu jeszcze nie leży.</div>');
+    $('strefaLista').innerHTML = ''; $('strefaLegenda').innerHTML = '';
+  }
+
+  function pokazStrefe(id) {
+    var z = strefa(id), d = S.dane; if (!z) return;
+    var ws = d.worki.filter(function (w) { return w.status === 'strych' && w.strefa === id; }), h = '<div class="glowa"><h2 style="font-size:25px">' + e(z.nazwa) + '</h2><button class="zamknij" data-zamknij aria-label="Zamknij">×</button></div>';
+    if (z.typ === 'zakaz') h += '<div class="msg err">Tu nic nie kładziemy.</div>';
+    else {
+      h += '<p class="meta-l">' + e(polekTxt(z.polek) + ' i podłoga' + (z.wys > 0 ? ' · wysokość do ' + z.wys + ' cm' : '')) + '</p>';
+      if (z.zdjecie) h += '<img class="strefa-foto" src="' + foto(z.zdjecie, 700) + '" alt="Miejsce" style="max-height:22vh;max-height:22dvh">';
+      h += ws.length ? ws.map(kartaRzeczy).join('') : '<div class="pusto">Pusto</div>';
     }
-    $('strefaLista').innerHTML = lista;
-    var cnt = {}; d.worki.forEach(function (w) { if (w.status === 'strych' && w.strefa) cnt[w.strefa] = (cnt[w.strefa] || 0) + 1; });
-    $('strefaLegenda').innerHTML = !ed && d.strefy.length ? '<div class="card"><h3>Wszystkie miejsca</h3>' + d.strefy.map(function (z, i) {
-      return '<button type="button" class="legenda' + (z.typ === 'zakaz' ? ' zak' : z.wys > 0 ? ' wys' : '') + '" data-lz="' + e(z.id) + '"><b>' + (i + 1) + '</b><span>' + e(z.nazwa) + (z.typ === 'zakaz' ? ' (nic nie kładziemy)' : z.wys > 0 ? ' (wys. ' + z.wys + ' cm)' : '') + '</span>' + (cnt[z.id] ? '<small>' + cnt[z.id] + '</small>' : '') + '</button>'; }).join('') + '</div>' : '';
+    otworzModal(h);
+  }
+  function legendaModal() {
+    var cnt = {}; S.dane.worki.forEach(function (w) { if (w.status === 'strych' && w.strefa) cnt[w.strefa] = (cnt[w.strefa] || 0) + 1; });
+    otworzModal('<div class="glowa"><h2>Miejsca</h2><button class="zamknij" data-zamknij aria-label="Zamknij">×</button></div>' + S.dane.strefy.map(function (z, i) {
+      return '<button type="button" class="legenda' + (z.typ === 'zakaz' ? ' zak' : z.wys > 0 ? ' wys' : '') + '" data-lz="' + e(z.id) + '"><b>' + (/^[A-Z] /.test(z.nazwa) ? z.nazwa.charAt(0) : i + 1) + '</b><span>' + e(/^[A-Z] /.test(z.nazwa) ? z.nazwa.slice(2) : z.nazwa) + '</span>' + (cnt[z.id] ? '<small>' + cnt[z.id] + '</small>' : '') + '</button>'; }).join(''));
   }
 
   function podlaczRysowanie() {
@@ -1022,8 +1080,7 @@
     var sorted = akt.slice().sort(function (a, b) { return (doWydruku(b) ? 1 : 0) - (doWydruku(a) ? 1 : 0) || a.id.localeCompare(b.id); });
     $('etLista').innerHTML = sorted.length ? sorted.map(function (w) {
       return '<label class="et-wiersz" style="margin:0"><input type="checkbox" data-et="' + e(w.id) + '"' + (S.etWybrane.indexOf(w.id) >= 0 ? ' checked' : '') + '><span><b>#' + e(w.id) + '</b> ' + e(imionaDla(w)) + ' · ' + e(sezonTxt(w) || rodzajA5(w)) + '</span>' + (doWydruku(w) ? ' <span class="pill toku">do wydruku</span>' : '') + '</label>'; }).join('') : '<div class="pusto">Nie ma jeszcze zapisanych worków.</div>';
-    var z = elementyEtykiet(), wrap = $('etPodglad'), szer = wrap.clientWidth || 340, skala = szer / (210 * 3.7795), liczStron = Math.ceil((z.items.length + z.poz - 1) / 2);
-    wrap.innerHTML = z.items.length ? '<div class="podglad-wrap"><div style="height:' + (297 * 3.7795 * skala) + 'px"><div style="transform:scale(' + skala + ');transform-origin:top left;width:210mm">' + arkuszHtml(z.items.slice(0, 2 - (z.poz - 1)), z.poz) + '</div></div></div><p class="hint" style="margin:0 0 10px">Podgląd pierwszej kartki A4. Do wydrukowania: ' + z.items.length + ' ' + (z.items.length === 1 ? 'kartka A5' : 'kartek A5') + ' na ' + liczStron + ' ' + (liczStron === 1 ? 'arkuszu' : 'arkuszach') + ' A4.</p>' : '';
+    var z = elementyEtykiet();
     $('etDrukuj').disabled = !z.items.length;
     $('etDrukuj').textContent = z.items.length ? 'Wydrukuj (' + z.items.length + ')' : 'Zaznacz worki do wydruku';
   }
@@ -1076,37 +1133,31 @@
     szczegoly(w);
   }
   function szczegoly(w) {
-    var o = ocena(w), z = strefa(w.strefa), h = '', ust = S.dane.ust;
-    h += '<div class="glowa"><div><div class="duzy-nr">WOREK #' + e(w.id) + ' · ' + e(w.rodzaj).toUpperCase() + '</div><h2>' + e(imionaDla(w)) + '</h2></div><button class="zamknij" data-zamknij aria-label="Zamknij">×</button></div>';
-    h += '<div class="zdjecia">' + w.zdjecia.map(function (i) { return '<img src="' + foto(i, 900) + '" alt="Zawartość worka" loading="lazy">'; }).join('') + '</div>';
-    if (S.swiezo === w.id) { h += '<div class="msg">Zapisane. Teraz wydrukuj kartkę A5 i przyklej ją na worek.</div>'; S.swiezo = null; w._swiezo = true; }
-    h += '<div class="pills" style="margin-bottom:12px;display:flex;gap:5px;flex-wrap:wrap">' + pillsWorka(w) + '</div>';
-    h += '<dl class="info">';
-    if (rozmiarTxt(w)) h += '<dt>Rozmiar</dt><dd>' + e(rozmiarTxt(w)) + '</dd>';
-    if (w.rzeczy.length) h += '<dt>Rzeczy</dt><dd>' + e(w.rzeczy.join(' · ')) + '</dd>';
-    if (w.opis) h += '<dt>W środku</dt><dd>' + e(w.opis) + '</dd>';
-    if (w.pojemnik) h += '<dt>Pojemnik</dt><dd>' + e(w.pojemnik) + (ust.POJEMNIKI[w.pojemnik] ? ' <span style="color:var(--szary)">(' + e(ust.POJEMNIKI[w.pojemnik]) + ')</span>' : '') + '</dd>';
-    h += '<dt>Gdzie</dt><dd>' + (miejsceTekst(w) ? e(miejsceTekst(w)) : '<span style="color:var(--szary)">nie ustawiono</span>') + '</dd>';
-    h += '<dt>Włożony</dt><dd>' + pl(w.wstawiono) + (w.dodal ? ' (' + e(w.dodal) + ')' : '') + '</dd>';
-    if (w.status === 'strych') {
-      h += '<dt>Ostatnio sprawdzony</dt><dd>' + (w.przejrzano ? pl(w.przejrzano) : 'jeszcze nie') + '</dd>';
-      h += '<dt>Przypomnienie</dt><dd>' + (w.przegladDo ? pl(w.przegladDo) : 'brak') + '</dd>';
-    }
-    h += '</dl>';
-    if (w.status === 'strych' && z) h += '<div style="margin-bottom:14px">' + mapa({ sel: z.id, id: 'mapaSzcz' }) + '</div>';
-    h += '<div class="stack">';
-    if (w.status === 'strych') {
-      if (w._swiezo) h += '<button class="btn primary" data-akcja="etykieta">Wydrukuj kartkę A5</button>';
-      else h += '<button class="btn primary" data-akcja="przejrzane">Sprawdziłem, zostaje na strychu</button>';
-      h += '<button class="btn dark" data-akcja="zdejmij">Zabrałem ze strychu</button>';
-      h += '<button class="btn" data-akcja="przenies">Przenieś w inne miejsce</button>';
-      h += '<div class="row"><button class="btn" data-akcja="edytuj">Zmień</button>' + (w._swiezo ? '<button class="btn" data-akcja="przejrzane">Sprawdziłem</button>' : '<button class="btn" data-akcja="etykieta">Kartka A5</button>') + '</div>';
-    } else {
-      h += '<button class="btn primary" data-akcja="wstaw">Nowy worek z tym numerem</button>';
-    }
-    h += '<button class="btn danger" data-akcja="usun">Usuń wpis</button></div>';
+    var z = strefa(w.strefa), h = '', fresh = S.swiezo === w.id, akt = w.status === 'strych';
+    if (fresh) S.swiezo = null;
+    h += '<div class="glowa" style="margin-bottom:8px"><div><div class="duzy-nr">#' + e(w.id) + ' · ' + (w.rodzaj === 'Odzież' ? 'UBRANIA' : w.rodzaj === 'Obuwie' ? 'BUTY' : 'DOM') + '</div><h2 style="font-size:27px">' + e(imionaDla(w)) + '</h2></div><button class="zamknij" data-zamknij aria-label="Zamknij">×</button></div>';
+    if (fresh) h += '<div class="msg" style="padding:10px 14px;font-size:17px;margin-bottom:8px">Zapisane. Wydrukuj kartkę A5.</div>';
+    h += '<div class="dwie"><div class="foto-box"><div class="zdjecia">' + w.zdjecia.map(function (i) { return '<img src="' + foto(i, 800) + '" alt="Zawartość" loading="lazy">'; }).join('') + '</div></div>' + (akt && z ? mapaMini({ sel: z.id, id: 'mapaSzcz' }, 26) : '') + '</div>';
+    h += '<div class="miejsce-l">' + e(akt ? (miejsceTekst(w) || 'Miejsce nieustawione') : 'Zabrane ' + pl(w.zdjeto)) + '</div>';
+    h += '<div class="meta-l">' + e([rozmiarTxt(w), sezonTxt(w).replace(/ \d{4}$/, ''), w.pojemnik].filter(Boolean).join(' · ')) + '</div>';
+    if (akt) h += '<div class="pills" style="display:flex;gap:6px;flex-wrap:wrap;max-height:70px;overflow:hidden;margin-bottom:6px">' + pillsWorka(w) + '</div>';
+    if (w.rzeczy.length) h += '<div class="meta-l" style="color:var(--grafit)"><b>Rzeczy:</b> ' + e(w.rzeczy.slice(0, 6).join(', ')) + '</div>';
+    h += '<div class="stack" style="margin-top:8px">';
+    if (akt) {
+      h += '<div class="dwa">' + (fresh ? '<button class="btn primary" data-akcja="etykieta">Kartka A5</button>' : '<button class="btn primary" data-akcja="przejrzane">Sprawdziłem</button>') + '<button class="btn dark" data-akcja="zdejmij">Zabrałem</button></div>';
+      h += '<div class="dwa"><button class="btn" data-akcja="przenies">Przenieś</button><button class="btn" data-akcja="wiecej">Więcej</button></div>';
+    } else h += '<button class="btn primary" data-akcja="wstaw">Nowy worek z tym numerem</button><button class="btn danger" data-akcja="usun">Usuń wpis</button>';
+    h += '</div>';
     S.biezacy = w.id;
     otworzModal(h);
+  }
+  function wiecejModal(w) {
+    var l = [['Włożony', pl(w.wstawiono) + (w.dodal ? ' (' + w.dodal + ')' : '')], ['Sprawdzony', w.przejrzano ? pl(w.przejrzano) : 'jeszcze nie'], ['Przypomnienie', w.przegladDo ? pl(w.przegladDo) : 'brak']];
+    if (w.opis) l.push(['Dopisek', w.opis]);
+    $('modal2').innerHTML = '<h2>Worek #' + e(w.id) + '</h2><dl class="info" style="box-shadow:none;padding:0;background:none">' + l.map(function (x) { return '<dt>' + e(x[0]) + '</dt><dd>' + e(x[1]) + '</dd>'; }).join('') + '</dl>' +
+      '<div class="stack"><button class="btn" data-akcja="edytuj">Zmień</button><button class="btn" data-akcja="etykieta">Kartka A5</button><button class="btn danger" data-akcja="usun">Usuń wpis</button><button class="btn" id="wiecejZamknij" type="button">Zamknij</button></div>';
+    $('modal2Bg').classList.add('on');
+    $('wiecejZamknij').onclick = function () { $('modal2Bg').classList.remove('on'); };
   }
 
   /* ---------- opcje przypomnienia ---------- */
@@ -1144,15 +1195,8 @@
 
   /* ---------- formularz worka ---------- */
   var KROKI = {
-    zdj: ['Zrób zdjęcie', 'Rozłóż rzeczy na podłodze i zrób jedno zdjęcie wszystkiego, co jest w worku.'],
-    rodzaj: ['Co wkładasz do worka?', ''],
-    dla: ['Dla kogo to jest?', 'Dotknij osoby. Możesz wybrać kilka.'],
-    roz: ['Jaki rozmiar?', 'Wybierz najmniejszy i największy rozmiar w worku. Jeśli jest jeden, wybierz tylko pierwszy.'],
-    sezon: ['Na jaki sezon?', 'Możesz wybrać kilka. Według tego dostaniesz przypomnienie przed sezonem.'],
-    poj: ['W jakim pudełku?', ''],
-    gdzie: ['Gdzie to położysz na strychu?', 'Dotknij miejsca na mapce, potem wybierz półkę.'],
-    dod: ['Coś jeszcze? (nieobowiązkowe)', 'Możesz od razu pominąć ten krok.'],
-    data: ['Kiedy przypomnieć?', 'Wybierz, kiedy mamy Ci przypomnieć o tym worku.']
+    zdj: ['Zrób zdjęcie', ''], rodzaj: ['Co to jest?', ''], dla: ['Dla kogo?', ''], roz: ['Jaki rozmiar?', ''], sezon: ['Na jaki sezon?', ''],
+    poj: ['Jakie pudełko?', ''], gdzie: ['Gdzie położysz?', ''], dod: ['Dodatki (nieobowiązkowe)', ''], data: ['Kiedy przypomnieć?', '']
   };
   function krokiAktywne() {
     var dom = F.rodzaj === 'Dom', k = ['zdj', 'rodzaj'];
@@ -1160,9 +1204,7 @@
     if (!dom) k.push('roz');
     return k.concat(['sezon', 'poj', 'gdzie', 'dod', 'data']);
   }
-  function krok(k, tresc) {
-    return '<section class="krok hidden" data-k="' + k + '"><h2 class="kt">' + e(KROKI[k][0]) + '</h2>' + (KROKI[k][1] ? '<p class="hint" style="margin:0 0 16px">' + e(KROKI[k][1]) + '</p>' : '') + tresc + '</section>';
-  }
+  function krok(k, tresc) { return '<section class="krok hidden" data-k="' + k + '"><h2 class="kt">' + e(KROKI[k][0]) + '</h2>' + tresc + '</section>'; }
   function formularz(o) {
     var w = worek(o.id), edycja = w && w.status === 'strych';
     var ostatnie = {}; try { ostatnie = JSON.parse(odczytaj('strych.ostatnie') || '{}'); } catch (x) {}
@@ -1179,26 +1221,22 @@
     };
     if (edycja && w.przegladDo) { F.reczny = true; F.tryb = 'wlasna'; F.dataWl = w.przegladDo; }
     var d = S.dane, h = '';
-    h += '<div class="glowa"><div><div class="duzy-nr">' + (edycja ? 'ZMIANA WORKA' : 'NOWY WOREK') + ' #' + e(F.id) + '</div></div><button class="zamknij" data-zamknij aria-label="Zamknij">×</button></div>';
-    h += '<div class="postep-t" id="kTytul"></div><div class="postep-pasek"><div id="kPasek"></div></div><div id="fMsg"></div>';
-    h += krok('zdj', '<div class="zdjecia edycja" id="fZdj"></div>' +
-         '<div class="foto-przyciski"><button class="btn primary" type="button" id="fAparat">Zrób zdjęcie</button><button class="btn" type="button" id="fGaleria">Wybierz z telefonu</button></div>' +
-         '<input type="file" accept="image/*" capture="environment" id="inAparat" class="hidden"><input type="file" accept="image/*" id="inGaleria" class="hidden" multiple>' +
-         '<p class="hint">Możesz dodać do ' + d.ust.MAX_ZDJEC + ' zdjęć.</p>');
-    h += krok('rodzaj', '<div class="chips" id="fRodzajF">' + RODZAJE.map(function (r) { return chip('data-rodzaj="' + r + '"', r === 'Odzież' ? 'Ubrania' : r === 'Obuwie' ? 'Buty' : 'Dom: firany, pościel', F.rodzaj === r); }).join('') + '</div>');
+    h += '<div class="gorny"><span class="postep-t" id="kTytul"></span><div class="postep-pasek"><div id="kPasek"></div></div>' + (edycja ? '<button class="btn mala" id="fZapiszTeraz" type="button">Zapisz</button>' : '') + '<button class="zamknij" data-zamknij aria-label="Zamknij">×</button></div><div id="fMsg"></div><div class="kroki">';
+    h += krok('zdj', '<div class="zdjecia edycja" id="fZdj"></div><div class="foto-przyciski"><button class="btn primary" type="button" id="fAparat">Aparat</button><button class="btn" type="button" id="fGaleria">Z telefonu</button></div>' +
+         '<input type="file" accept="image/*" capture="environment" id="inAparat" class="hidden"><input type="file" accept="image/*" id="inGaleria" class="hidden" multiple>');
+    h += krok('rodzaj', '<div class="chips" id="fRodzajF">' + RODZAJE.map(function (r) { return chip('data-rodzaj="' + r + '"', r === 'Odzież' ? 'Ubrania' : r === 'Obuwie' ? 'Buty' : 'Dom', F.rodzaj === r); }).join('') + '</div>');
     h += krok('dla', '<div class="chips" id="fDla"></div>');
-    h += krok('roz', '<div class="row"><div><label for="fOd">Od</label><select id="fOd"></select></div><div><label for="fDo">Do</label><select id="fDo"></select></div></div><p class="hint" id="fHint"></p>');
+    h += krok('roz', '<div class="row"><div><label for="fOd">Od</label><select id="fOd"></select></div><div><label for="fDo">Do</label><select id="fDo"></select></div></div><p class="hint" id="fHint" style="font-size:15.5px"></p>');
     h += krok('sezon', '<div class="chips" id="fSezon">' + SEZ4.concat(['Cały rok']).map(function (t) { return chip('data-tag="' + t + '"', t, F.tagi.indexOf(t) >= 0); }).join('') + '</div>' +
-         '<div id="sDomTagi" style="margin-top:22px"><label>Co dokładnie?</label><div class="chips">' + DOMOWE.map(function (t) { return chip('data-tag="' + t + '"', t, F.tagi.indexOf(t) >= 0); }).join('') + '</div></div>');
-    h += krok('poj', '<div class="chips" id="fPoj">' + POJ.map(function (p) { return chip('data-poj="' + p + '"', p, F.pojemnik === p); }).join('') + '</div><p class="hint">' + POJ.map(function (p) { return '<b>' + e(p) + '</b>: ' + e(d.ust.POJEMNIKI[p] || ''); }).join('<br>') + '</p>');
-    h += krok('gdzie', d.strefy.length ? '<div id="fMapa"></div><p class="hint" id="fMiejsce" style="margin-bottom:12px"></p><label for="fStrefaSel">Albo wybierz z listy</label><select id="fStrefaSel"></select><div style="height:16px"></div><label>Która półka? (liczone od dołu)</label><div class="chips" id="fPolka"></div>' : '<p class="hint" style="margin:0">Plan strychu jest jeszcze pusty. Zapisz worek, a miejsce narysujesz potem w zakładce Mapka.</p>');
-    h += krok('dod', '<label>Czy to już do oddania?</label><div class="chips">' + STATUSY.map(function (t) { return chip('data-tag="' + t + '"', t, F.tagi.indexOf(t) >= 0); }).join('') + '</div>' +
-         '<div id="sCzeka" style="margin-top:20px"><label for="fCzeka">Czeka na kogoś? (np. młodsze rodzeństwo)</label><select id="fCzeka"><option value="">nie, na nikogo</option>' + d.domownicy.filter(function (p) { return p.rola !== 'wspolne'; }).map(function (p) { return '<option value="' + e(p.id) + '"' + (F.czekaNa === p.id ? ' selected' : '') + '>' + e(p.imie) + '</option>'; }).join('') + '</select></div>' +
-         '<div style="margin-top:20px"><label for="fRzecz">Pojedyncze rzeczy do szukania</label><div style="display:flex;gap:8px"><input type="text" id="fRzecz" maxlength="60" placeholder="np. czarne kozaki" enterkeyhint="done" style="flex:1"><button class="btn mala" type="button" id="fRzeczDodaj" style="flex:0 0 auto">Dodaj</button></div><div class="chips" id="fRzeczy" style="margin-top:10px"></div></div>' +
-         '<div style="margin-top:20px"><label for="fOpis">Dopisek</label><textarea id="fOpis" maxlength="400" placeholder="np. 6 bluz, 3 spodnie">' + e(F.opis) + '</textarea></div>');
-    h += krok('data', '<div class="info" id="fPodsum"></div><div id="fDaty"></div>');
-    h += '<div class="stack" style="margin-top:24px"><button class="btn primary" id="fZapisz" type="button">Dalej</button><button class="btn" id="kWstecz" type="button">Wstecz</button>' + (edycja ? '<button class="btn dark" id="fZapiszTeraz" type="button">Zapisz zmiany teraz</button>' : '') + '</div>';
-    otworzModal(h);
+         '<div id="sDomTagi" style="margin-top:18px"><label>Co dokładnie?</label><div class="chips">' + DOMOWE.map(function (t) { return chip('data-tag="' + t + '"', t, F.tagi.indexOf(t) >= 0); }).join('') + '</div></div>');
+    h += krok('poj', '<div class="chips" id="fPoj">' + POJ.map(function (p) { return chip('data-poj="' + p + '"', p, F.pojemnik === p); }).join('') + '</div>');
+    h += krok('gdzie', d.strefy.length ? '<div id="fMapa"></div><div class="miejsce-l" id="fMiejsce" style="font-size:19px;margin:6px 0"></div><div class="chips" id="fPolka"></div>' + (d.strefy.length > 14 ? '<select id="fStrefaSel" style="margin-top:10px"></select>' : '') : '<p class="hint" style="margin:0">Plan strychu jest pusty. Zapisz worek, a miejsce wybierzesz potem.</p>');
+    h += krok('dod', '<div class="chips" style="margin-bottom:12px">' + STATUSY.map(function (t) { return chip('data-tag="' + t + '"', t, F.tagi.indexOf(t) >= 0); }).join('') + '</div>' +
+         '<div id="sCzeka" style="margin-bottom:14px"><select id="fCzeka" aria-label="Czeka na"><option value="">Czeka na: nikt</option>' + d.domownicy.filter(function (p) { return p.rola !== 'wspolne'; }).map(function (p) { return '<option value="' + e(p.id) + '"' + (F.czekaNa === p.id ? ' selected' : '') + '>Czeka na: ' + e(p.imie) + '</option>'; }).join('') + '</select></div>' +
+         '<label for="fRzecz">Rzeczy do szukania</label><div style="display:flex;gap:8px"><input type="text" id="fRzecz" maxlength="60" placeholder="np. czarne kozaki" enterkeyhint="done" style="flex:1"><button class="btn mala" type="button" id="fRzeczDodaj" style="flex:0 0 auto">Dodaj</button></div><div class="chips" id="fRzeczy" style="margin-top:10px"></div><input type="hidden" id="fOpis" value="' + e(F.opis) + '">');
+    h += krok('data', '<div class="podsum" id="fPodsum"></div><div id="fDaty"></div>');
+    h += '</div><div class="dolne"><button class="btn" id="kWstecz" type="button" style="flex:.6">Wstecz</button><button class="btn primary" id="fZapisz" type="button">Dalej</button></div>';
+    otworzModal(h); $('modal').classList.add('krokowy');
     var root = $('modal');
     renderZdjec(root); renderRzeczy(root); if (d.strefy.length) renderMapyForm(root); odswiezForm(root); pokazKrok(root);
   }
@@ -1211,7 +1249,7 @@
     root.querySelector('#kWstecz').classList.toggle('hidden', i === 0);
     root.querySelector('#fZapisz').textContent = i === k.length - 1 ? 'Zapisz worek' : 'Dalej';
     if (F.k === 'data') renderPodsum(root);
-    root.scrollTop = 0;
+    root.scrollTop = 0; root.querySelector('.kroki').scrollTop = 0;
   }
   function walidujKrok() {
     if (F.k === 'zdj' && !F.zdjecia.length) return 'Zrób przynajmniej jedno zdjęcie.';
@@ -1221,13 +1259,13 @@
   }
   function renderPodsum(root) {
     var z = strefa(F.strefa), r = [];
-    var dla = F.rodzaj === 'Dom' && wspolna() ? wspolna().imie : F.dla.map(function (i) { var o = osoba(i); return o ? o.imie : '?'; }).join(', ');
-    r.push(['Dla', dla || '—']);
-    if (F.rodzaj !== 'Dom') { var a = F.od || F.do, b = F.do || F.od; r.push(['Rozmiar', a ? (a === b ? a : a + '–' + b) : '—']); }
-    r.push(['Sezon', F.tagi.filter(function (t) { return SEZ4.indexOf(t) >= 0 || t === 'Cały rok'; }).join(' / ') || '—']);
-    r.push(['Pudełko', F.pojemnik || '—']);
-    r.push(['Miejsce', z ? z.nazwa + (F.polka ? (F.polka === 'Podłoga' ? ', podłoga' : ', półka ' + F.polka) : '') : '—']);
-    root.querySelector('#fPodsum').innerHTML = r.map(function (x) { return '<dt>' + e(x[0]) + '</dt><dd>' + e(x[1]) + '</dd>'; }).join('');
+    var dla = F.rodzaj === 'Dom' && wspolna() ? wspolna().imie.replace(' (wspólne)', '') : F.dla.map(function (i) { var o = osoba(i); return o ? o.imie : '?'; }).join(', ');
+    r.push(dla || '—');
+    if (F.rodzaj !== 'Dom') { var a = F.od || F.do, b = F.do || F.od; if (a) r.push(a === b ? a : a + '–' + b); }
+    var sz = F.tagi.filter(function (t) { return SEZ4.indexOf(t) >= 0 || t === 'Cały rok'; }).join('/'); if (sz) r.push(sz);
+    if (F.pojemnik) r.push(F.pojemnik);
+    if (z) r.push(krotka(z.nazwa) + (F.polka ? (F.polka === 'Podłoga' ? ', podłoga' : ', półka ' + F.polka) : ''));
+    root.querySelector('#fPodsum').textContent = r.join(' · ');
   }
   function odswiezForm(root) {
     var dom = F.rodzaj === 'Dom', ws = wspolna();
@@ -1267,12 +1305,12 @@
     root.querySelector('#fAparat').disabled = root.querySelector('#fGaleria').disabled = F.zdjecia.length >= max;
   }
   function renderMapyForm(root) {
-    root.querySelector('#fMapa').innerHTML = mapa({ sel: F.strefa, id: 'mapaForm' });
+    root.querySelector('#fMapa').innerHTML = mapaMini({ sel: F.strefa, id: 'mapaForm' }, 38);
     var z = strefa(F.strefa);
     var wp = z && z.wys > 0 && F.pojemnik && S.dane.ust.POJEMNIKI_WYS[F.pojemnik] > z.wys;
-    root.querySelector('#fMiejsce').innerHTML = z ? 'Wybrano: <b>' + e(z.nazwa) + '</b> (' + polekTxt(z.polek) + (z.wys > 0 ? ', wysokość do ' + z.wys + ' cm' : '') + ')' + (wp ? '<br><span style="color:var(--blad);font-weight:700">Uwaga: pudełko „' + e(F.pojemnik.toLowerCase()) + '” ma ' + S.dane.ust.POJEMNIKI_WYS[F.pojemnik] + ' cm i może się tu nie zmieścić.</span>' : '') : 'Dotknij miejsca na mapce.';
+    root.querySelector('#fMiejsce').innerHTML = z ? e(krotka(z.nazwa)) + (z.wys > 0 ? ' <small style="color:var(--szary);font-weight:700">do ' + z.wys + ' cm</small>' : '') + (wp ? '<br><span style="color:var(--blad);font-size:16px">Pudełko ' + S.dane.ust.POJEMNIKI_WYS[F.pojemnik] + ' cm może się nie zmieścić.</span>' : '') : '<span style="color:var(--szary)">Dotknij miejsca na mapce</span>';
     var sel = root.querySelector('#fStrefaSel');
-    if (sel) sel.innerHTML = '<option value="">— wybierz miejsce —</option>' + S.dane.strefy.map(function (zz, i) { return zz.typ === 'zakaz' ? '' : '<option value="' + e(zz.id) + '"' + (F.strefa === zz.id ? ' selected' : '') + '>' + (i + 1) + '. ' + e(zz.nazwa) + (zz.wys > 0 ? ' (wys. ' + zz.wys + ' cm)' : '') + '</option>'; }).join('');
+    if (sel) sel.innerHTML = '<option value="">— lub wybierz z listy —</option>' + S.dane.strefy.map(function (zz, i) { return zz.typ === 'zakaz' ? '' : '<option value="' + e(zz.id) + '"' + (F.strefa === zz.id ? ' selected' : '') + '>' + (i + 1) + '. ' + e(zz.nazwa) + '</option>'; }).join('');
     renderPolki(root);
   }
   function zmniejsz(plik, maxPx) {
@@ -1382,6 +1420,8 @@
   }
   function akcja(a) {
     var w = worek(S.biezacy); if (!w) return;
+    if (a !== 'przejrzane') $('modal2Bg').classList.remove('on');
+    if (a === 'wiecej') return wiecejModal(w);
     if (a === 'przejrzane') return przypomnienieModal(w);
     if (a === 'edytuj') return formularz({ id: w.id });
     if (a === 'przenies') return przeniesModal(w);
@@ -1454,10 +1494,10 @@
     if ((b = t.closest('[data-akcja]'))) return akcja(b.dataset.akcja);
     if ((b = t.closest('[data-idz]'))) return pokazEkran(b.dataset.idz);
     if (t.closest('#wstecz')) return pokazEkran(RODZIC[S.ekran] || 'home');
-    if (t.closest('#mapaZoom')) { S.mapaZoom = !S.mapaZoom; return renderStrych(); }
     if (t.closest('#planGotowy')) return wstawPlanStrychu(UKLAD_PROSTY);
     if (t.closest('#planSzczegol')) return wstawPlanStrychu(UKLAD);
     if (t.closest('#rozZapisz')) return zapiszRozmiary();
+    if (t.closest('#rozDorosli')) { S.pokazDoroslych = !S.pokazDoroslych; return renderRoz(); }
     if (t.closest('#rzutWgraj')) return $('inRzut').click();
     if (t.closest('#rzutUsun')) { if (!confirm('Usunąć rzut z planu? Miejsca zostaną.')) return; return api('ustawRzut', ['', 0]).then(function () { S.dane.ust.RZUT_ID = ''; S.dane.ust.RZUT_PROP = 0; renderStrych(); podlaczRysowanie(); }).catch(function (er) { komunikat(er.message, true); }); }
     if (t.closest('#pojZapisz')) {
@@ -1472,8 +1512,9 @@
     if ((b = t.closest('[data-szrod]'))) { S.sz.rodzaj = b.dataset.szrod; return renderSzukam(); }
     if ((b = t.closest('[data-szsez]'))) { S.sz.sezon = b.dataset.szsez; return renderSzukam(); }
     if (t.closest('[data-szzd]')) { S.sz.zdjete = !S.sz.zdjete; return renderSzukam(); }
-    if (t.closest('#szPokaz')) { S.sz.q = $('szQ').value; return pokazEkran('wyniki'); }
+    if (t.closest('#szPokaz')) { S.sz.q = $('szQ').value; S.wiecejWyn = false; return pokazEkran('wyniki'); }
     if (t.closest('#szWyczysc')) { S.sz = { osoba: '', rodzaj: '', sezon: '', rozmiar: '', q: '', zdjete: false }; return renderSzukam(); }
+    if (t.closest('#wiecejWyn')) { S.wiecejWyn = true; return renderWyniki(); }
     if ((b = t.closest('.worek[data-id]'))) return otworzWorek(b.dataset.id);
     if (t.closest('#dodaj')) return formularz({ id: normId(String(nastepnyWolny())) });
     if (t.closest('#skan')) return skanuj();
@@ -1487,8 +1528,9 @@
     if ((b = t.closest('[data-usunz]'))) { var uz = strefa(b.dataset.usunz), ile = S.dane.worki.filter(function (w) { return w.strefa === uz.id && w.status === 'strych'; }).length;
       if (!confirm('Usunąć strefę „' + uz.nazwa + '”?' + (ile ? ' ' + ile + ' worków straci lokalizację.' : ''))) return;
       return zapiszStrefy(S.dane.strefy.filter(function (x) { return x.id !== uz.id; })); }
-    if ((b = t.closest('[data-lz]'))) { S.wybranaStrefa = b.dataset.lz; renderStrych(); var pl2 = $('strefaLista'); if (pl2.scrollIntoView) pl2.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
-    if ((b = t.closest('#mapaGlowna .strefa')) && !S.edytujPlan) { S.wybranaStrefa = S.wybranaStrefa === b.dataset.z ? '' : b.dataset.z; return renderStrych(); }
+    if ((b = t.closest('[data-lz]'))) return pokazStrefe(b.dataset.lz);
+    if (t.closest('#legendaBtn')) return legendaModal();
+    if ((b = t.closest('#mapaGlowna .strefa')) && !S.edytujPlan) return pokazStrefe(b.dataset.z);
     if ((b = t.closest('#mapaGlowna .strefa')) && S.edytujPlan) { var zs = strefa(b.dataset.z); return pytajStrefe('Miejsce', zs.nazwa, zs.polek, function (n, pk, zd, ty, wy) { zapiszStrefy(S.dane.strefy.map(function (x) { return x.id === zs.id ? strefaZ(x, { nazwa: n, polek: pk, zdjecie: zd, typ: ty, wys: wy }) : x; })); }, zs.zdjecie, zs.typ, zs.wys); }
     // etykiety
     if (t.closest('#etDrukuj')) return drukuj();
@@ -1532,7 +1574,7 @@
         var kk = krokiAktywne();
         if (F.k === kk[kk.length - 1]) return zapiszFormularz(root);
         var bl = walidujKrok();
-        if (bl) { $('fMsg').innerHTML = '<div class="msg err" role="alert">' + e(bl) + '</div>'; root.scrollTop = 0; return; }
+        if (bl) { $('fMsg').innerHTML = '<div class="msg err" role="alert" style="padding:10px 14px;font-size:17px;margin-bottom:8px">' + e(bl) + '</div>'; return; }
         $('fMsg').innerHTML = ''; F.k = kk[kk.indexOf(F.k) + 1]; return pokazKrok(root);
       }
     }
