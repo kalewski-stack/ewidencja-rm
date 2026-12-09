@@ -244,7 +244,7 @@ var API = {
   },
 
   zapiszStrefy: function (u, lista) {
-    if (!Array.isArray(lista) || lista.length > 40) throw new Error('Zbyt wiele stref.');
+    if (!Array.isArray(lista) || lista.length > 60) throw new Error('Zbyt wiele miejsc.');
     var wyn = lista.map(function (z) {
       var o = { id: /^[a-z0-9]{3,12}$/.test(String(z.id)) ? String(z.id) : 's' + losowy_(5), nazwa: tekst_(z.nazwa, 40), x: Number(z.x), y: Number(z.y), w: Number(z.w), h: Number(z.h), polek: Math.max(1, Math.min(10, Math.round(Number(z.polek) || 4))), zdjecie: /^[A-Za-z0-9_-]{10,80}$/.test(String(z.zdjecie || '')) ? String(z.zdjecie) : '', typ: z.typ === 'zakaz' ? 'zakaz' : 'skladowanie', wys: Math.max(0, Math.min(400, Math.round(Number(z.wys) || 0))) };
       if (!o.nazwa) throw new Error('Strefa musi mieć nazwę.');

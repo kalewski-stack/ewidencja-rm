@@ -44,6 +44,10 @@ Po otwarciu są cztery duże przyciski:
 Pod przyciskami jest link „Więcej”: rozmiary dzieci, kartki do druku i ustawienia (domownicy, pojemniki).
 Zdjęcie miejsca dodajesz w Mapce → Zmień plan → Edytuj przy wybranym miejscu.
 
+## Plan strychu z rysunku (jedno kliknięcie)
+
+Mapka → Zmień plan → **Wstaw gotowy plan strychu (z rysunku)**. Aplikacja wgrywa obrys strychu (361 × 1120 cm, skrzydło z niskim skosem 252 cm) i wstawia 39 miejsc odczytanych z odręcznego rysunku: komin i wejście (zakazane), miejsca 1–14 pod niskim skosem (wys. 120 cm) oraz miejsca takie jak Lato ogród, Sport zima, Dywany, Walizki i torby, Strefa moto, Archiwum X, Futra i cuchy. Każde miejsce ma numer. Na mapce widać numer i krótką nazwę, a pełne nazwy są w legendzie pod mapką (dotknięcie pozycji pokazuje, co tam leży). Nazwy i wysokości poprawisz przy każdym miejscu (przycisk Edytuj), a plik planu to `strych/plan-strychu.png`.
+
 ## Mapowanie strychu: miejsca zakazane i niskie skosy
 
 Każde miejsce na mapce (Mapka → Zmień plan → dotknij miejsca) ma dwa ustawienia:

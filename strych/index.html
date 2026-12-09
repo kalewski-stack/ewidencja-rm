@@ -117,6 +117,17 @@
   .mapa.zrzutem .strefa{background:rgba(255,255,255,.35);border-color:var(--pom)}
   .mapa.zrzutem .strefa.zakaz{background:repeating-linear-gradient(45deg,rgba(20,33,61,.78),rgba(20,33,61,.78) 7px,rgba(20,33,61,.6) 7px,rgba(20,33,61,.6) 14px);border-color:var(--grafit);color:#fff}
   .mapa.zrzutem .strefa.niska{background:rgba(245,158,11,.3);border-color:#E08A00}
+  .mapa .strefa .n0{position:absolute;left:3px;top:1px;font-size:11px;font-weight:800;color:var(--pom-ciemny);opacity:.85}
+  .mapa .strefa.zakaz .n0{color:#fff}
+  .mapa .strefa.mikro{padding:0;font-size:12px;font-weight:800;color:var(--pom-ciemny);overflow:visible}
+  .mapa .strefa.mikro .n0{position:static;font-size:12.5px;opacity:1}
+  .mapa .strefa.mikro > span:not(.licz):not(.numer){display:none}
+  .legenda{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 6px;border:0;border-bottom:1px solid var(--piasek);background:none;font:inherit;font-size:18px;text-align:left;color:var(--grafit);cursor:pointer}
+  .legenda b{flex:0 0 34px;height:34px;border-radius:50%;background:var(--pom-jasny);color:var(--pom-ciemny);display:flex;align-items:center;justify-content:center;font-size:15px}
+  .legenda.zak b{background:var(--grafit);color:#fff}
+  .legenda.wys b{background:var(--uwaga-jasny);color:var(--pom2)}
+  .legenda span{flex:1;min-width:0;line-height:1.25}
+  .legenda small{color:var(--szary);font-size:15px;font-weight:700;white-space:nowrap}
   .mapa .strefa.mala{font-size:11.5px;padding:1px} .mapa .strefa.mala small.wys{display:none}
   .mapa.zrzutem .strefa.sel{background:rgba(249,115,22,.4);border-color:var(--znacznik)}
   @keyframes puls{70%{box-shadow:0 0 0 14px rgba(249,115,22,0)}100%{box-shadow:0 0 0 0 rgba(249,115,22,0)}}
@@ -303,6 +314,7 @@
     </div>
     <div id="planDodatki"></div>
     <div id="strefaLista"></div>
+    <div id="strefaLegenda"></div>
   </section>
 
   <section id="e-roz" class="ekran">
@@ -819,11 +831,12 @@
     var sels = o.sels || (o.sel ? [o.sel] : []);
     var h = '<div class="mapa' + (o.edycja ? ' edycja' : '') + (rzut ? ' zrzutem' : '') + '" id="' + (o.id || 'mapa') + '" style="padding-top:' + prop + '%">';
     if (rzut) h += '<img class="rzut" src="' + foto(ust.RZUT_ID, 1600) + '" alt="Rzut strychu" draggable="false">';
-    d.strefy.forEach(function (z) {
-      h += '<button type="button" class="strefa' + (z.w < 22 || z.h < 14 ? ' mala' : '') + (z.typ === 'zakaz' ? ' zakaz' : z.wys > 0 && z.wys <= 130 ? ' niska' : '') + (sels.indexOf(z.id) >= 0 ? ' sel' : '') + '" data-z="' + e(z.id) + '"' + tyt(z) + ' style="left:' + z.x + '%;top:' + z.y + '%;width:' + z.w + '%;height:' + z.h + '%"' + (o.edycja ? ' tabindex="-1"' : '') + '>' + (o.nr && o.nr[z.id] ? '<span class="numer">' + o.nr[z.id] + '</span>' : '') + '<span>' + e(z.nazwa) + (z.typ === 'zakaz' ? '' : z.wys > 0 ? '<small class="wys">wys. ' + z.wys + ' cm</small>' : '') + '</span>' + (licz[z.id] ? '<span class="licz">' + licz[z.id] + '</span>' : '') + '</button>';
+    d.strefy.forEach(function (z, zi) {
+      h += '<button type="button" class="strefa' + (z.w * z.h < 42 ? ' mikro' : '') + (z.w < 22 || z.h < 14 ? ' mala' : '') + (z.typ === 'zakaz' ? ' zakaz' : z.wys > 0 && z.wys <= 130 ? ' niska' : '') + (sels.indexOf(z.id) >= 0 ? ' sel' : '') + '" data-z="' + e(z.id) + '"' + tyt(z) + ' style="left:' + z.x + '%;top:' + z.y + '%;width:' + z.w + '%;height:' + z.h + '%"' + (o.edycja ? ' tabindex="-1"' : '') + '>' + (o.nr && o.nr[z.id] ? '<span class="numer">' + o.nr[z.id] + '</span>' : '') + '<span class="n0">' + (zi + 1) + '</span><span>' + e(krotka(z.nazwa)) + (z.typ === 'zakaz' ? '' : z.wys > 0 ? '<small class="wys">wys. ' + z.wys + ' cm</small>' : '') + '</span>' + (licz[z.id] ? '<span class="licz">' + licz[z.id] + '</span>' : '') + '</button>';
     });
     return h + '</div>';
   }
+  function krotka(n) { return String(n).split(/[:(]/)[0].trim(); }
   function strefaZ(x, zm) { var o = { id: x.id, nazwa: x.nazwa, x: x.x, y: x.y, w: x.w, h: x.h, polek: x.polek, zdjecie: x.zdjecie, typ: x.typ, wys: x.wys }; for (var k in zm) o[k] = zm[k]; return o; }
   function polekTxt(n) { return n + ' ' + (n === 1 ? 'półka' : n < 5 ? 'półki' : 'półek'); }
 
@@ -835,10 +848,10 @@
     $('planHint').textContent = ed ? 'Przeciągnij palcem po planie, aby narysować strefę (regał, półkę, kąt). Dotknij strefy, aby zmienić nazwę i liczbę półek.' :
       (d.strefy.length ? 'Dotknij miejsca na mapce, a pod spodem zobaczysz listę worków i rzeczy, które tam leżą. Liczba na miejscu = liczba worków.' : 'Plan jest pusty. Dotknij „Zmień plan”, wgraj rzut strychu i narysuj regały albo miejsca.');
     var dod = '';
-    if (ed) dod += '<div class="card stack"><h3>Rzut strychu</h3><p class="hint" style="margin-top:0">Wgraj zdjęcie lub skan rzutu (plan z projektu domu, szkic odręczny, zdjęcie z góry). Strefy rysujesz na nim palcem.</p><button class="btn" id="rzutWgraj" type="button">' + (rzut ? 'Zmień rzut' : 'Wgraj rzut') + '</button>' + (rzut ? '<button class="btn danger" id="rzutUsun" type="button">Usuń rzut</button>' : '') + '<input type="file" id="inRzut" accept="image/*" class="hidden"></div>';
+    if (ed) dod += '<div class="card stack"><h3>Rzut strychu</h3><button class="btn primary" id="planGotowy" type="button">Wstaw gotowy plan strychu (z rysunku)</button><p class="hint" style="margin-top:0">Wstawia obrys strychu i ok. 40 miejsc z Twojego rysunku (komin i wejście są zakazane, niski skos ma 120 cm). Potem możesz każde miejsce poprawić. Możesz też wgrać własny rzut i narysować miejsca palcem.</p><button class="btn" id="rzutWgraj" type="button">' + (rzut ? 'Zmień rzut' : 'Wgraj rzut') + '</button>' + (rzut ? '<button class="btn danger" id="rzutUsun" type="button">Usuń rzut</button>' : '') + '<input type="file" id="inRzut" accept="image/*" class="hidden"></div>';
     if (ed && !d.strefy.length) dod += '<div class="card"><button class="btn" id="szybkiStart">Wstaw przykładowy układ (2 regały, środek, przy włazie)</button></div>';
     if (ed && d.strefy.length) dod += '<div class="card"><h3>Strefy</h3>' + d.strefy.map(function (z) {
-      return '<div class="wiersz-strefy"><span>' + e(z.nazwa) + '<br><small style="color:var(--szary)">' + (z.typ === 'zakaz' ? 'nic nie kładziemy' : polekTxt(z.polek) + (z.wys > 0 ? ', wys. ' + z.wys + ' cm' : '')) + '</small></span><button class="btn mala" data-zmien="' + e(z.id) + '">Edytuj</button><button class="btn mala danger" data-usunz="' + e(z.id) + '">Usuń</button></div>'; }).join('') + '</div>';
+      return '<div class="wiersz-strefy"><span><b style="color:var(--pom)">' + (d.strefy.indexOf(z) + 1) + '.</b> ' + e(z.nazwa) + '<br><small style="color:var(--szary)">' + (z.typ === 'zakaz' ? 'nic nie kładziemy' : polekTxt(z.polek) + (z.wys > 0 ? ', wys. ' + z.wys + ' cm' : '')) + '</small></span><button class="btn mala" data-zmien="' + e(z.id) + '">Edytuj</button><button class="btn mala danger" data-usunz="' + e(z.id) + '">Usuń</button></div>'; }).join('') + '</div>';
     $('planDodatki').innerHTML = dod;
     var lista = '';
     if (!ed && S.wybranaStrefa) {
@@ -847,6 +860,9 @@
       else lista = '<h3 class="grupa-t" style="margin-top:8px">' + e(z ? z.nazwa : '') + ' (' + ws.length + ')<small>' + (z ? polekTxt(z.polek) + ' i podłoga' + (z.wys > 0 ? ' · wysokość do ' + z.wys + ' cm' : '') : '') + '</small></h3>' + (z && z.zdjecie ? '<img class="strefa-foto" src="' + foto(z.zdjecie, 800) + '" alt="Zdjęcie miejsca"><p class="hint" style="margin:0 4px 12px">Tak wygląda to miejsce.</p>' : '') + (ws.length ? ws.map(kartaRzeczy).join('') : '<div class="pusto">Nic tu jeszcze nie leży.</div>');
     }
     $('strefaLista').innerHTML = lista;
+    var cnt = {}; d.worki.forEach(function (w) { if (w.status === 'strych' && w.strefa) cnt[w.strefa] = (cnt[w.strefa] || 0) + 1; });
+    $('strefaLegenda').innerHTML = !ed && d.strefy.length ? '<div class="card"><h3>Wszystkie miejsca</h3>' + d.strefy.map(function (z, i) {
+      return '<button type="button" class="legenda' + (z.typ === 'zakaz' ? ' zak' : z.wys > 0 ? ' wys' : '') + '" data-lz="' + e(z.id) + '"><b>' + (i + 1) + '</b><span>' + e(z.nazwa) + (z.typ === 'zakaz' ? ' (nic nie kładziemy)' : z.wys > 0 ? ' (wys. ' + z.wys + ' cm)' : '') + '</span>' + (cnt[z.id] ? '<small>' + cnt[z.id] + '</small>' : '') + '</button>'; }).join('') + '</div>' : '';
   }
 
   function podlaczRysowanie() {
@@ -894,6 +910,20 @@
         .catch(function (er) { $('zdjMiejsca').innerHTML = '<div class="msg err">' + e(er.message) + '</div>'; });
     };
     $('nazwaOk').onclick = function () { var n = $('nazwaIn').value.trim(); if (!n) return; var pk = Math.max(1, Math.min(10, parseInt($('polekIn').value, 10) || 4)); zamknij(); ok(n, pk, zdj, typ, typ === 'zakaz' ? 0 : Math.max(0, Math.min(400, parseInt($('wysIn').value, 10) || 0))); };
+  }
+  // plan strychu odrysowany z rysunku (położenia w % planu): nazwa, x, y, szer., wys., rodzaj, wysokość cm, półki
+  var UKLAD = [["Lato ogród: ławki, leżaki, huśtawka, poduchy, stół", 43.7, 1.1, 9.7, 25.0, "skladowanie", 0, 3], ["Odzież narty dorośli, rękawice, czapki", 58.2, 4.3, 5.3, 3.1, "skladowanie", 0, 3], ["Odzież zima dzieci", 67.1, 2.1, 7.6, 2.3, "skladowanie", 0, 3], ["Gąsiory do wina", 53.4, 8.0, 6.6, 3.7, "skladowanie", 0, 1], ["Kaski, gogle, serwis nart, rękawice", 58.7, 11.6, 7.4, 4.2, "skladowanie", 0, 3], ["Komin", 54.3, 15.8, 11.5, 11.6, "zakaz", 0, 1], ["Sport zima: narty, deski, kije, sanki, buty", 80.1, 1.3, 9.2, 9.3, "skladowanie", 0, 3], ["Klatki dla zwierząt", 82.1, 10.6, 7.1, 6.8, "skladowanie", 0, 3], ["Boże Narodzenie: ozdoby, lampki, girlandy", 82.1, 17.4, 7.1, 5.1, "skladowanie", 0, 3], ["Dywany", 84.2, 22.5, 5.4, 22.5, "skladowanie", 0, 1], ["Ciuchy i buty (opisane)", 43.7, 27.7, 8.6, 16.4, "skladowanie", 0, 3], ["Wejście na strych", 65.5, 46.3, 20.2, 7.1, "zakaz", 0, 1], ["Namioty i karimaty", 84.2, 57.0, 5.4, 3.7, "skladowanie", 0, 3], ["Śpiwory", 65.3, 60.5, 4.3, 7.5, "skladowanie", 0, 3], ["Walizki i torby", 85.2, 64.0, 4.4, 17.4, "skladowanie", 0, 3], ["Wózki, nosidła dla dzieci", 85.2, 81.7, 4.4, 8.0, "skladowanie", 0, 3], ["Kuchnia Kalewscy-Giżycko", 76.7, 89.7, 12.9, 3.2, "skladowanie", 0, 3], ["Zabawki dla Samojlików", 76.7, 92.9, 12.9, 2.7, "skladowanie", 0, 3], ["Futra i cuchy", 61.4, 90.0, 15.3, 5.6, "skladowanie", 0, 3], ["Strefa moto", 43.9, 85.7, 18.9, 9.9, "skladowanie", 0, 1], ["Archiwum X: Caritas, VHS, stare, prenumeraty", 43.9, 72.7, 13.3, 12.9, "skladowanie", 0, 3], ["Szafka podręczna", 43.4, 55.8, 8.7, 4.2, "skladowanie", 0, 3], ["Skrzynka na skrzynki", 43.4, 60.0, 9.2, 4.0, "skladowanie", 0, 3], ["Farby i płytki", 43.4, 64.0, 9.2, 4.0, "skladowanie", 0, 3], ["Turystyka: materace, torby, plandeki", 43.4, 68.0, 8.7, 4.7, "skladowanie", 0, 3], ["Niski skos: miejsce 1", 3.1, 36.5, 7.7, 5.0, "skladowanie", 120, 3], ["Niski skos: miejsce 2", 3.1, 41.6, 7.7, 5.0, "skladowanie", 120, 3], ["Niski skos: miejsce 3", 3.1, 46.8, 7.7, 5.0, "skladowanie", 120, 3], ["Niski skos: miejsce 4", 3.1, 51.9, 7.7, 5.5, "skladowanie", 120, 3], ["Niski skos: miejsce 5", 10.7, 38.3, 5.1, 5.1, "skladowanie", 120, 3], ["Niski skos: miejsce 6", 10.7, 43.5, 5.1, 3.7, "skladowanie", 120, 3], ["Niski skos: miejsce 7", 10.7, 47.4, 5.1, 4.7, "skladowanie", 120, 3], ["Niski skos: miejsce 8", 10.7, 52.2, 5.1, 5.2, "skladowanie", 120, 3], ["Niski skos: miejsce 9", 16.1, 54.5, 8.9, 3.1, "skladowanie", 120, 3], ["Niski skos: miejsce 10", 16.1, 38.3, 4.3, 5.8, "skladowanie", 120, 3], ["Niski skos: miejsce 11", 20.6, 36.5, 9.5, 3.2, "skladowanie", 120, 3], ["Niski skos: miejsce 12", 37.2, 40.2, 6.1, 6.8, "skladowanie", 120, 3], ["Niski skos: miejsce 13", 25.5, 55.3, 12.2, 2.3, "skladowanie", 120, 3], ["Niski skos: miejsce 14", 31.1, 36.5, 12.2, 3.2, "skladowanie", 120, 3]];
+  function wstawPlanStrychu() {
+    if (S.dane.strefy.length && !confirm('Zastąpić obecne miejsca planem strychu z rysunku?')) return;
+    komunikat('Wstawiam plan strychu…');
+    fetch('plan-strychu.png').then(function (r) { if (!r.ok) throw new Error('Nie mogę pobrać planu strychu.'); return r.blob(); })
+      .then(function (b) { return zmniejsz(b, 1400); })
+      .then(function (b) { return rozmiarObrazu(b).then(function (r) { return doBase64(b).then(function (b64) { return api('wgrajZdjecie', ['RZUT', b64]); }).then(function (id) { return api('ustawRzut', [id, r.h / r.w]); }); }); })
+      .then(function (u) {
+        S.dane.ust.RZUT_ID = u.RZUT_ID; S.dane.ust.RZUT_PROP = u.RZUT_PROP;
+        return zapiszStrefy(UKLAD.map(function (z) { return { id: '', nazwa: z[0], x: z[1], y: z[2], w: z[3], h: z[4], typ: z[5], wys: z[6], polek: z[7], zdjecie: '' }; }));
+      }).then(function () { komunikat('Plan strychu wstawiony. Dotknij miejsca, żeby zmienić nazwę, wysokość albo dodać zdjęcie.'); })
+      .catch(function (er) { komunikat(er.message, true); });
   }
   function rozmiarObrazu(b) {
     return new Promise(function (ok, nie) { var u = URL.createObjectURL(b), i = new Image(); i.onload = function () { URL.revokeObjectURL(u); ok({ w: i.naturalWidth, h: i.naturalHeight }); }; i.onerror = nie; i.src = u; });
@@ -1150,7 +1180,7 @@
     h += krok('sezon', '<div class="chips" id="fSezon">' + SEZ4.concat(['Cały rok']).map(function (t) { return chip('data-tag="' + t + '"', t, F.tagi.indexOf(t) >= 0); }).join('') + '</div>' +
          '<div id="sDomTagi" style="margin-top:22px"><label>Co dokładnie?</label><div class="chips">' + DOMOWE.map(function (t) { return chip('data-tag="' + t + '"', t, F.tagi.indexOf(t) >= 0); }).join('') + '</div></div>');
     h += krok('poj', '<div class="chips" id="fPoj">' + POJ.map(function (p) { return chip('data-poj="' + p + '"', p, F.pojemnik === p); }).join('') + '</div><p class="hint">' + POJ.map(function (p) { return '<b>' + e(p) + '</b>: ' + e(d.ust.POJEMNIKI[p] || ''); }).join('<br>') + '</p>');
-    h += krok('gdzie', d.strefy.length ? '<div id="fMapa"></div><p class="hint" id="fMiejsce" style="margin-bottom:12px"></p><label>Która półka? (liczone od dołu)</label><div class="chips" id="fPolka"></div>' : '<p class="hint" style="margin:0">Plan strychu jest jeszcze pusty. Zapisz worek, a miejsce narysujesz potem w zakładce Mapka.</p>');
+    h += krok('gdzie', d.strefy.length ? '<div id="fMapa"></div><p class="hint" id="fMiejsce" style="margin-bottom:12px"></p><label for="fStrefaSel">Albo wybierz z listy</label><select id="fStrefaSel"></select><div style="height:16px"></div><label>Która półka? (liczone od dołu)</label><div class="chips" id="fPolka"></div>' : '<p class="hint" style="margin:0">Plan strychu jest jeszcze pusty. Zapisz worek, a miejsce narysujesz potem w zakładce Mapka.</p>');
     h += krok('dod', '<label>Czy to już do oddania?</label><div class="chips">' + STATUSY.map(function (t) { return chip('data-tag="' + t + '"', t, F.tagi.indexOf(t) >= 0); }).join('') + '</div>' +
          '<div id="sCzeka" style="margin-top:20px"><label for="fCzeka">Czeka na kogoś? (np. młodsze rodzeństwo)</label><select id="fCzeka"><option value="">nie, na nikogo</option>' + d.domownicy.filter(function (p) { return p.rola !== 'wspolne'; }).map(function (p) { return '<option value="' + e(p.id) + '"' + (F.czekaNa === p.id ? ' selected' : '') + '>' + e(p.imie) + '</option>'; }).join('') + '</select></div>' +
          '<div style="margin-top:20px"><label for="fRzecz">Pojedyncze rzeczy do szukania</label><div style="display:flex;gap:8px"><input type="text" id="fRzecz" maxlength="60" placeholder="np. czarne kozaki" enterkeyhint="done" style="flex:1"><button class="btn mala" type="button" id="fRzeczDodaj" style="flex:0 0 auto">Dodaj</button></div><div class="chips" id="fRzeczy" style="margin-top:10px"></div></div>' +
@@ -1230,6 +1260,8 @@
     var z = strefa(F.strefa);
     var wp = z && z.wys > 0 && F.pojemnik && S.dane.ust.POJEMNIKI_WYS[F.pojemnik] > z.wys;
     root.querySelector('#fMiejsce').innerHTML = z ? 'Wybrano: <b>' + e(z.nazwa) + '</b> (' + polekTxt(z.polek) + (z.wys > 0 ? ', wysokość do ' + z.wys + ' cm' : '') + ')' + (wp ? '<br><span style="color:var(--blad);font-weight:700">Uwaga: pudełko „' + e(F.pojemnik.toLowerCase()) + '” ma ' + S.dane.ust.POJEMNIKI_WYS[F.pojemnik] + ' cm i może się tu nie zmieścić.</span>' : '') : 'Dotknij miejsca na mapce.';
+    var sel = root.querySelector('#fStrefaSel');
+    if (sel) sel.innerHTML = '<option value="">— wybierz miejsce —</option>' + S.dane.strefy.map(function (zz, i) { return zz.typ === 'zakaz' ? '' : '<option value="' + e(zz.id) + '"' + (F.strefa === zz.id ? ' selected' : '') + '>' + (i + 1) + '. ' + e(zz.nazwa) + (zz.wys > 0 ? ' (wys. ' + zz.wys + ' cm)' : '') + '</option>'; }).join('');
     renderPolki(root);
   }
   function zmniejsz(plik, maxPx) {
@@ -1382,6 +1414,7 @@
     if ((b = t.closest('[data-akcja]'))) return akcja(b.dataset.akcja);
     if ((b = t.closest('[data-idz]'))) return pokazEkran(b.dataset.idz);
     if (t.closest('#wstecz')) return pokazEkran(RODZIC[S.ekran] || 'home');
+    if (t.closest('#planGotowy')) return wstawPlanStrychu();
     if (t.closest('#rozZapisz')) return zapiszRozmiary();
     if (t.closest('#rzutWgraj')) return $('inRzut').click();
     if (t.closest('#rzutUsun')) { if (!confirm('Usunąć rzut z planu? Miejsca zostaną.')) return; return api('ustawRzut', ['', 0]).then(function () { S.dane.ust.RZUT_ID = ''; S.dane.ust.RZUT_PROP = 0; renderStrych(); podlaczRysowanie(); }).catch(function (er) { komunikat(er.message, true); }); }
@@ -1412,6 +1445,7 @@
     if ((b = t.closest('[data-usunz]'))) { var uz = strefa(b.dataset.usunz), ile = S.dane.worki.filter(function (w) { return w.strefa === uz.id && w.status === 'strych'; }).length;
       if (!confirm('Usunąć strefę „' + uz.nazwa + '”?' + (ile ? ' ' + ile + ' worków straci lokalizację.' : ''))) return;
       return zapiszStrefy(S.dane.strefy.filter(function (x) { return x.id !== uz.id; })); }
+    if ((b = t.closest('[data-lz]'))) { S.wybranaStrefa = b.dataset.lz; renderStrych(); var pl2 = $('strefaLista'); if (pl2.scrollIntoView) pl2.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
     if ((b = t.closest('#mapaGlowna .strefa')) && !S.edytujPlan) { S.wybranaStrefa = S.wybranaStrefa === b.dataset.z ? '' : b.dataset.z; return renderStrych(); }
     if ((b = t.closest('#mapaGlowna .strefa')) && S.edytujPlan) { var zs = strefa(b.dataset.z); return pytajStrefe('Miejsce', zs.nazwa, zs.polek, function (n, pk, zd, ty, wy) { zapiszStrefy(S.dane.strefy.map(function (x) { return x.id === zs.id ? strefaZ(x, { nazwa: n, polek: pk, zdjecie: zd, typ: ty, wys: wy }) : x; })); }, zs.zdjecie, zs.typ, zs.wys); }
     // etykiety
@@ -1476,6 +1510,7 @@
     if (t.id === 'inAparat' || t.id === 'inGaleria') { dodajPliki(t.files, $('modal')); t.value = ''; }
     if (t.dataset && t.dataset.et) { var id = t.dataset.et, i = (S.etWybrane = S.etWybrane || []).indexOf(id); if (t.checked && i < 0) S.etWybrane.push(id); if (!t.checked && i >= 0) S.etWybrane.splice(i, 1); renderEtykiety(); }
     if (t.id === 'szRozm') S.sz.rozmiar = t.value;
+    if (t.id === 'fStrefaSel' && F && F.zdjecia) { F.strefa = t.value; $('fMsg').innerHTML = ''; renderMapyForm($('modal')); }
     if (t.id === 'inRzut') { if (t.files[0]) wgrajRzut(t.files[0]); t.value = ''; }
     if (F && F.zdjecia && $('modal').contains(t)) {
       if (t.id === 'fOd') { F.od = t.value; odswiezHint($('modal')); renderDaty($('modal')); }
