@@ -46,7 +46,10 @@ Zdjęcie miejsca dodajesz w Mapce → Zmień plan → Edytuj przy wybranym miejs
 
 ## Plan strychu z rysunku (jedno kliknięcie)
 
-Mapka → Zmień plan → **Wstaw gotowy plan strychu (z rysunku)**. Aplikacja wgrywa obrys strychu (361 × 1120 cm, skrzydło z niskim skosem 252 cm) i wstawia 39 miejsc odczytanych z odręcznego rysunku: komin i wejście (zakazane), miejsca 1–14 pod niskim skosem (wys. 120 cm) oraz miejsca takie jak Lato ogród, Sport zima, Dywany, Walizki i torby, Strefa moto, Archiwum X, Futra i cuchy. Każde miejsce ma numer. Na mapce widać numer i krótką nazwę, a pełne nazwy są w legendzie pod mapką (dotknięcie pozycji pokazuje, co tam leży). Nazwy i wysokości poprawisz przy każdym miejscu (przycisk Edytuj), a plik planu to `strych/plan-strychu.png`.
+Mapka → Zmień plan wstawia gotowy plan z Twojego rysunku (obrys 361 × 1120 cm, skrzydło 252 cm):
+- **Strefy A–J (proste, zalecane)**: A Ogród i gąsiory, B Odzież zimowa i kaski, C Sport zima i Boże Narodzenie, D Prawa ściana (dywany, namioty, walizki, wózki), E Lewa ściana (ciuchy i buty), F Niski skos (lewe skrzydło, 120 cm), G Środek (przejście, śpiwory), H Lewa ściana południe (szafki, farby, turystyka, archiwum), I Strefa moto, J Południe (futra, kuchnia, zabawki), plus zakazane: komin i wejście.
+- **Plan szczegółowy (39 miejsc)**: osobne miejsca na każdą rzecz z rysunku, jeśli kiedyś będzie potrzebna większa dokładność.
+Każde miejsce ma numer i legendę pod mapką, a nazwy i wysokości poprawisz przy miejscu (Edytuj). Plik planu to `strych/plan-strychu.png`. Zmiana planu odpina worki od starych miejsc, więc zrób ją przed dodawaniem rzeczy.
 
 ## Mapowanie strychu: miejsca zakazane i niskie skosy
 
