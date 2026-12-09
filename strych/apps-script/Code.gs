@@ -12,6 +12,7 @@ var CONFIG = {
   TAGI: ['Wiosna', 'Lato', 'Jesień', 'Zima', 'Cały rok', 'Wyrośnięte', 'Do oddania', 'Firany', 'Pościel', 'Materiały', 'Koce', 'Inne domowe'],
   RODZAJE: ['Odzież', 'Obuwie', 'Dom'],
   POJEMNIKI: ['Małe', 'Średnie', 'Duże'],
+  POJEMNIKI_WYS: { 'Małe': 25, 'Średnie': 35, 'Duże': 45 },     // wysokość pudełka w cm (do ostrzeżeń przy niskich skosach)
   POJEMNIKI_OPIS: { 'Małe': 'pudełko ok. 30 l', 'Średnie': 'pudełko ok. 60 l', 'Duże': 'pudełko ok. 100 l' },
   // rokUr = rok urodzenia (wiek liczy się sam); rozmiary startowe wg orientacyjnej tabeli wzrostu, do poprawienia w aplikacji
   DOMYSLNI: [
@@ -25,7 +26,7 @@ var CONFIG = {
 var TAB = {
   Worki:      [['id','t'],['status','t'],['dla','t'],['rozmiar','t'],['tagi','t'],['czekaNa','t'],['strefa','t'],['polka','t'],['opis','t'],['zdjecia','t'],['wstawiono','t'],['przegladDo','t'],['przejrzano','t'],['zdjeto','t'],['dodal','t'],['zmieniono','t'],['rodzaj','t'],['rozmiarOd','t'],['rozmiarDo','t'],['pojemnik','t'],['rzeczy','t']],
   Domownicy:  [['id','t'],['imie','t'],['kolor','t'],['email','t'],['rokUr','t'],['rola','t'],['rozmiarUbr','t'],['rozmiarButy','t'],['rozmiarData','t']],
-  Strefy:     [['id','t'],['nazwa','t'],['x','n'],['y','n'],['w','n'],['h','n'],['polek','n'],['zdjecie','t']],
+  Strefy:     [['id','t'],['nazwa','t'],['x','n'],['y','n'],['w','n'],['h','n'],['polek','n'],['zdjecie','t'],['typ','t'],['wys','n']],
   Ustawienia: [['klucz','t'],['wartosc','t'],['opis','t']],
   Dziennik:   [['kiedy','t'],['kto','t'],['worek','t'],['akcja','t'],['szczegoly','t']]
 };
@@ -127,7 +128,10 @@ function domownicy_() {
     return { id: d.id, imie: d.imie, kolor: d.kolor, email: d.email, rokUr: d.rokUr, rola: d.rola || 'osoba', rozmiarUbr: d.rozmiarUbr, rozmiarButy: d.rozmiarButy, rozmiarData: d.rozmiarData };
   });
 }
-function strefy_() { return wiersze_('Strefy').map(function (z) { return { id: z.id, nazwa: z.nazwa, x: z.x, y: z.y, w: z.w, h: z.h, polek: z.polek > 0 ? z.polek : 4, zdjecie: z.zdjecie }; }); }
+function strefy_() { return wiersze_('Strefy').map(function (z) { return { id: z.id, nazwa: z.nazwa, x: z.x, y: z.y, w: z.w, h: z.h, polek: z.polek > 0 ? z.polek : 4, zdjecie: z.zdjecie, typ: z.typ === 'zakaz' ? 'zakaz' : 'skladowanie', wys: z.wys > 0 ? z.wys : 0 }; }); }
+function pojemnikiWys_() {
+  var o = {}; CONFIG.POJEMNIKI.forEach(function (p) { o[p] = Number(ustawienie_('POJWYS_' + p, CONFIG.POJEMNIKI_WYS[p])); }); return o;
+}
 function pojemniki_() {
   var o = {}; CONFIG.POJEMNIKI.forEach(function (p) { o[p] = ustawienie_('POJ_' + p, CONFIG.POJEMNIKI_OPIS[p]); }); return o;
 }
@@ -151,7 +155,7 @@ var API = {
       worki: wiersze_('Worki').map(worekOut_),
       ust: {
         PLAN_SZER: Number(ustawienie_('PLAN_SZER', 6)), PLAN_DL: Number(ustawienie_('PLAN_DL', 10)),
-        RZUT_ID: ustawienie_('RZUT_ID', ''), RZUT_PROP: Number(ustawienie_('RZUT_PROP', 0)), POJEMNIKI: pojemniki_(),
+        RZUT_ID: ustawienie_('RZUT_ID', ''), RZUT_PROP: Number(ustawienie_('RZUT_PROP', 0)), POJEMNIKI: pojemniki_(), POJEMNIKI_WYS: pojemnikiWys_(),
         KOD: ustawienie_('KOD', ''), ZALEGA_MIES: CONFIG.ZALEGA_MIES, PRZEGLAD_DNI: CONFIG.PRZEGLAD_DNI_PRZED, MAX_ZDJEC: CONFIG.MAX_ZDJEC
       }
     };
@@ -185,7 +189,11 @@ var API = {
     (o.rzeczy || []).forEach(function (x) { x = tekst_(String(x).replace(/\|/g, ' '), 60); if (x && rzeczy.indexOf(x) < 0) rzeczy.push(x); });
     if (rzeczy.length > 40) throw new Error('Maksymalnie 40 pojedynczych rzeczy w worku.');
     var strefa = o.strefa ? String(o.strefa) : '';
-    if (strefa && strefy_().filter(function (z) { return z.id === strefa; }).length === 0) throw new Error('Nieznana strefa strychu.');
+    if (strefa) {
+      var zz = strefy_().filter(function (z) { return z.id === strefa; })[0];
+      if (!zz) throw new Error('Nieznana strefa strychu.');
+      if (zz.typ === 'zakaz') throw new Error('W miejscu „' + zz.nazwa + '” nic nie kładziemy. Wybierz inne miejsce.');
+    }
     var przegladDo = o.przegladDo ? dataOk_(o.przegladDo, 'Przypomnienie') : '';
 
     var w = znajdz_(id), nowy = !w || w.status !== 'strych';
@@ -238,7 +246,7 @@ var API = {
   zapiszStrefy: function (u, lista) {
     if (!Array.isArray(lista) || lista.length > 40) throw new Error('Zbyt wiele stref.');
     var wyn = lista.map(function (z) {
-      var o = { id: /^[a-z0-9]{3,12}$/.test(String(z.id)) ? String(z.id) : 's' + losowy_(5), nazwa: tekst_(z.nazwa, 40), x: Number(z.x), y: Number(z.y), w: Number(z.w), h: Number(z.h), polek: Math.max(1, Math.min(10, Math.round(Number(z.polek) || 4))), zdjecie: /^[A-Za-z0-9_-]{10,80}$/.test(String(z.zdjecie || '')) ? String(z.zdjecie) : '' };
+      var o = { id: /^[a-z0-9]{3,12}$/.test(String(z.id)) ? String(z.id) : 's' + losowy_(5), nazwa: tekst_(z.nazwa, 40), x: Number(z.x), y: Number(z.y), w: Number(z.w), h: Number(z.h), polek: Math.max(1, Math.min(10, Math.round(Number(z.polek) || 4))), zdjecie: /^[A-Za-z0-9_-]{10,80}$/.test(String(z.zdjecie || '')) ? String(z.zdjecie) : '', typ: z.typ === 'zakaz' ? 'zakaz' : 'skladowanie', wys: Math.max(0, Math.min(400, Math.round(Number(z.wys) || 0))) };
       if (!o.nazwa) throw new Error('Strefa musi mieć nazwę.');
       ['x', 'y', 'w', 'h'].forEach(function (k) { if (isNaN(o[k]) || o[k] < 0 || o[k] > 100) throw new Error('Zły wymiar strefy.'); o[k] = Math.round(o[k] * 10) / 10; });
       return o;
@@ -283,9 +291,13 @@ var API = {
     return { RZUT_ID: id || '', RZUT_PROP: id ? prop : 0 };
   },
 
-  ustawPojemniki: function (u, opisy) {
-    CONFIG.POJEMNIKI.forEach(function (p) { ustaw_('POJ_' + p, tekst_(opisy[p], 60) || CONFIG.POJEMNIKI_OPIS[p], 'opis pojemnika: ' + p); });
-    return pojemniki_();
+  ustawPojemniki: function (u, opisy, wys) {
+    CONFIG.POJEMNIKI.forEach(function (p) {
+      ustaw_('POJ_' + p, tekst_(opisy[p], 60) || CONFIG.POJEMNIKI_OPIS[p], 'opis pojemnika: ' + p);
+      var h = Number(wys && wys[p]);
+      if (wys && wys[p] !== undefined && wys[p] !== '') { if (!(h >= 5 && h <= 150)) throw new Error('Wysokość pudełka „' + p + '”: od 5 do 150 cm.'); ustaw_('POJWYS_' + p, h, 'wysokość pudełka w cm: ' + p); }
+    });
+    return { opisy: pojemniki_(), wys: pojemnikiWys_() };
   },
 
   ustawPlan: function (u, szer, dl) {

@@ -109,9 +109,15 @@
   .mapa .strefa .numer{position:absolute;left:4px;top:4px;background:var(--znacznik);color:#fff;border-radius:50%;width:24px;height:24px;font-size:14px;line-height:24px;text-align:center}
   .mapa .szkic{position:absolute;border:3px dashed var(--znacznik);background:rgba(249,115,22,.2);z-index:3;pointer-events:none}
   .mapa .wlaz{position:absolute;right:8px;bottom:5px;font-size:12px;color:var(--szary);font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+  .mapa .strefa.zakaz{background:repeating-linear-gradient(45deg,rgba(20,33,61,.62),rgba(20,33,61,.62) 7px,rgba(20,33,61,.46) 7px,rgba(20,33,61,.46) 14px);border-color:var(--grafit);color:#fff;cursor:not-allowed}
+  .mapa .strefa.niska{background:rgba(245,158,11,.2);border-color:#E08A00}
+  .mapa .strefa small.wys{display:block;font-size:11.5px;font-weight:700;opacity:.9;margin-top:2px}
   .mapa.zrzutem{background-image:none}
   .mapa .rzut{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none;user-select:none;-webkit-user-drag:none}
   .mapa.zrzutem .strefa{background:rgba(255,255,255,.35);border-color:var(--pom)}
+  .mapa.zrzutem .strefa.zakaz{background:repeating-linear-gradient(45deg,rgba(20,33,61,.78),rgba(20,33,61,.78) 7px,rgba(20,33,61,.6) 7px,rgba(20,33,61,.6) 14px);border-color:var(--grafit);color:#fff}
+  .mapa.zrzutem .strefa.niska{background:rgba(245,158,11,.3);border-color:#E08A00}
+  .mapa .strefa.mala{font-size:11.5px;padding:1px} .mapa .strefa.mala small.wys{display:none}
   .mapa.zrzutem .strefa.sel{background:rgba(249,115,22,.4);border-color:var(--znacznik)}
   @keyframes puls{70%{box-shadow:0 0 0 14px rgba(249,115,22,0)}100%{box-shadow:0 0 0 0 rgba(249,115,22,0)}}
   @media (prefers-reduced-motion:reduce){.mapa .strefa.sel::after{animation:none}}
@@ -814,11 +820,11 @@
     var h = '<div class="mapa' + (o.edycja ? ' edycja' : '') + (rzut ? ' zrzutem' : '') + '" id="' + (o.id || 'mapa') + '" style="padding-top:' + prop + '%">';
     if (rzut) h += '<img class="rzut" src="' + foto(ust.RZUT_ID, 1600) + '" alt="Rzut strychu" draggable="false">';
     d.strefy.forEach(function (z) {
-      h += '<button type="button" class="strefa' + (sels.indexOf(z.id) >= 0 ? ' sel' : '') + '" data-z="' + e(z.id) + '"' + tyt(z) + ' style="left:' + z.x + '%;top:' + z.y + '%;width:' + z.w + '%;height:' + z.h + '%"' + (o.edycja ? ' tabindex="-1"' : '') + '>' + (o.nr && o.nr[z.id] ? '<span class="numer">' + o.nr[z.id] + '</span>' : '') + e(z.nazwa) + (licz[z.id] ? '<span class="licz">' + licz[z.id] + '</span>' : '') + '</button>';
+      h += '<button type="button" class="strefa' + (z.w < 22 || z.h < 14 ? ' mala' : '') + (z.typ === 'zakaz' ? ' zakaz' : z.wys > 0 && z.wys <= 130 ? ' niska' : '') + (sels.indexOf(z.id) >= 0 ? ' sel' : '') + '" data-z="' + e(z.id) + '"' + tyt(z) + ' style="left:' + z.x + '%;top:' + z.y + '%;width:' + z.w + '%;height:' + z.h + '%"' + (o.edycja ? ' tabindex="-1"' : '') + '>' + (o.nr && o.nr[z.id] ? '<span class="numer">' + o.nr[z.id] + '</span>' : '') + '<span>' + e(z.nazwa) + (z.typ === 'zakaz' ? '' : z.wys > 0 ? '<small class="wys">wys. ' + z.wys + ' cm</small>' : '') + '</span>' + (licz[z.id] ? '<span class="licz">' + licz[z.id] + '</span>' : '') + '</button>';
     });
-    return h + '<span class="wlaz">' + (rzut ? '' : 'wejście na strych') + '</span></div>';
+    return h + '</div>';
   }
-  function strefaZ(x, zm) { var o = { id: x.id, nazwa: x.nazwa, x: x.x, y: x.y, w: x.w, h: x.h, polek: x.polek, zdjecie: x.zdjecie }; for (var k in zm) o[k] = zm[k]; return o; }
+  function strefaZ(x, zm) { var o = { id: x.id, nazwa: x.nazwa, x: x.x, y: x.y, w: x.w, h: x.h, polek: x.polek, zdjecie: x.zdjecie, typ: x.typ, wys: x.wys }; for (var k in zm) o[k] = zm[k]; return o; }
   function polekTxt(n) { return n + ' ' + (n === 1 ? 'półka' : n < 5 ? 'półki' : 'półek'); }
 
   function renderStrych() {
@@ -832,12 +838,13 @@
     if (ed) dod += '<div class="card stack"><h3>Rzut strychu</h3><p class="hint" style="margin-top:0">Wgraj zdjęcie lub skan rzutu (plan z projektu domu, szkic odręczny, zdjęcie z góry). Strefy rysujesz na nim palcem.</p><button class="btn" id="rzutWgraj" type="button">' + (rzut ? 'Zmień rzut' : 'Wgraj rzut') + '</button>' + (rzut ? '<button class="btn danger" id="rzutUsun" type="button">Usuń rzut</button>' : '') + '<input type="file" id="inRzut" accept="image/*" class="hidden"></div>';
     if (ed && !d.strefy.length) dod += '<div class="card"><button class="btn" id="szybkiStart">Wstaw przykładowy układ (2 regały, środek, przy włazie)</button></div>';
     if (ed && d.strefy.length) dod += '<div class="card"><h3>Strefy</h3>' + d.strefy.map(function (z) {
-      return '<div class="wiersz-strefy"><span>' + e(z.nazwa) + '<br><small style="color:var(--szary)">' + polekTxt(z.polek) + '</small></span><button class="btn mala" data-zmien="' + e(z.id) + '">Edytuj</button><button class="btn mala danger" data-usunz="' + e(z.id) + '">Usuń</button></div>'; }).join('') + '</div>';
+      return '<div class="wiersz-strefy"><span>' + e(z.nazwa) + '<br><small style="color:var(--szary)">' + (z.typ === 'zakaz' ? 'nic nie kładziemy' : polekTxt(z.polek) + (z.wys > 0 ? ', wys. ' + z.wys + ' cm' : '')) + '</small></span><button class="btn mala" data-zmien="' + e(z.id) + '">Edytuj</button><button class="btn mala danger" data-usunz="' + e(z.id) + '">Usuń</button></div>'; }).join('') + '</div>';
     $('planDodatki').innerHTML = dod;
     var lista = '';
     if (!ed && S.wybranaStrefa) {
       var z = strefa(S.wybranaStrefa), ws = d.worki.filter(function (w) { return w.status === 'strych' && w.strefa === S.wybranaStrefa; });
-      lista = '<h3 class="grupa-t" style="margin-top:8px">' + e(z ? z.nazwa : '') + ' (' + ws.length + ')<small>' + (z ? polekTxt(z.polek) + ' i podłoga' : '') + '</small></h3>' + (z && z.zdjecie ? '<img class="strefa-foto" src="' + foto(z.zdjecie, 800) + '" alt="Zdjęcie miejsca"><p class="hint" style="margin:0 4px 12px">Tak wygląda to miejsce.</p>' : '') + (ws.length ? ws.map(kartaRzeczy).join('') : '<div class="pusto">Nic tu jeszcze nie leży.</div>');
+      if (z && z.typ === 'zakaz') lista = '<div class="msg err" style="margin-top:8px"><b>' + e(z.nazwa) + '</b><br>Tu nic nie kładziemy.</div>';
+      else lista = '<h3 class="grupa-t" style="margin-top:8px">' + e(z ? z.nazwa : '') + ' (' + ws.length + ')<small>' + (z ? polekTxt(z.polek) + ' i podłoga' + (z.wys > 0 ? ' · wysokość do ' + z.wys + ' cm' : '') : '') + '</small></h3>' + (z && z.zdjecie ? '<img class="strefa-foto" src="' + foto(z.zdjecie, 800) + '" alt="Zdjęcie miejsca"><p class="hint" style="margin:0 4px 12px">Tak wygląda to miejsce.</p>' : '') + (ws.length ? ws.map(kartaRzeczy).join('') : '<div class="pusto">Nic tu jeszcze nie leży.</div>');
     }
     $('strefaLista').innerHTML = lista;
   }
@@ -860,21 +867,25 @@
       if (!start) return; var p = pkt(ev), s0 = start; start = null; if (szkic) szkic.remove();
       var z = { x: Math.min(s0.x, p.x), y: Math.min(s0.y, p.y), w: Math.abs(p.x - s0.x), h: Math.abs(p.y - s0.y) };
       if (z.w < 3 || z.h < 3) return;
-      pytajStrefe('Nowe miejsce', 'Regał ' + String.fromCharCode(65 + S.dane.strefy.length % 26), 4, function (n, polek, zd) { z.nazwa = n; z.polek = polek; z.zdjecie = zd; z.id = ''; zapiszStrefy(S.dane.strefy.concat([z])); });
+      pytajStrefe('Nowe miejsce', 'Regał ' + String.fromCharCode(65 + S.dane.strefy.length % 26), 4, function (n, polek, zd, ty, wy) { z.nazwa = n; z.polek = polek; z.zdjecie = zd; z.typ = ty; z.wys = wy; z.id = ''; zapiszStrefy(S.dane.strefy.concat([z])); });
     });
   }
   function zapiszStrefy(lista) {
     return api('zapiszStrefy', [lista]).then(function (s) { S.dane.strefy = s; renderStrych(); podlaczRysowanie(); }).catch(function (er) { komunikat(er.message, true); });
   }
-  function pytajStrefe(tytul, nazwa, polek, ok, zdj0) {
-    var zdj = zdj0 || '';
+  function pytajStrefe(tytul, nazwa, polek, ok, zdj0, typ0, wys0) {
+    var zdj = zdj0 || '', typ = typ0 === 'zakaz' ? 'zakaz' : 'skladowanie';
     function podglad() { return zdj ? '<img class="strefa-foto" src="' + foto(zdj, 700) + '" alt="Zdjęcie miejsca">' : '<p class="hint" style="margin:0 0 8px">Bez zdjęcia.</p>'; }
     $('modal2').innerHTML = '<h2>' + e(tytul) + '</h2><div class="field"><label for="nazwaIn">Nazwa</label><input type="text" id="nazwaIn" maxlength="40" value="' + e(nazwa) + '"></div>' +
-      '<div class="field"><label for="polekIn">Liczba półek (liczone od dołu, podłoga jest zawsze)</label><input type="number" id="polekIn" min="1" max="10" inputmode="numeric" value="' + polek + '"></div>' +
+      '<div class="field"><label>Co tu można robić?</label><div class="chips" id="typMiejsca"><button type="button" class="chip" data-typ="skladowanie" aria-pressed="' + (typ === 'skladowanie') + '">Można składować</button><button type="button" class="chip" data-typ="zakaz" aria-pressed="' + (typ === 'zakaz') + '">Nic nie kładziemy (komin, wejście)</button></div></div>' +
+      '<div class="field" id="polWys"><label for="polekIn">Liczba półek (liczone od dołu, podłoga jest zawsze)</label><input type="number" id="polekIn" min="1" max="10" inputmode="numeric" value="' + polek + '"><label for="wysIn" style="margin-top:14px">Największa wysokość tutaj (cm, nieobowiązkowe)</label><input type="number" id="wysIn" min="0" max="400" inputmode="numeric" value="' + (wys0 > 0 ? wys0 : '') + '" placeholder="np. 120 pod niskim skosem"><p class="hint">Pomaga: aplikacja ostrzeże, gdy pudełko jest za wysokie na to miejsce.</p></div>' +
       '<div class="field"><label>Zdjęcie tego miejsca (pomaga szybko trafić)</label><div id="zdjMiejsca">' + podglad() + '</div><button class="btn" type="button" id="zdjMiejscaBtn">Zrób zdjęcie miejsca</button><input type="file" accept="image/*" capture="environment" id="zdjMiejscaIn" class="hidden"></div>' +
       '<div class="row"><button class="btn" id="nazwaAnuluj">Anuluj</button><button class="btn primary" id="nazwaOk">Zapisz</button></div>';
     $('modal2Bg').classList.add('on');
     function zamknij() { $('modal2Bg').classList.remove('on'); }
+    function typUstaw() { Array.prototype.forEach.call($('typMiejsca').children, function (c) { c.setAttribute('aria-pressed', c.dataset.typ === typ); }); $('polWys').classList.toggle('hidden', typ === 'zakaz'); }
+    $('typMiejsca').onclick = function (ev) { var b = ev.target.closest('[data-typ]'); if (!b) return; typ = b.dataset.typ; typUstaw(); };
+    typUstaw();
     $('nazwaAnuluj').onclick = zamknij;
     $('zdjMiejscaBtn').onclick = function () { $('zdjMiejscaIn').click(); };
     $('zdjMiejscaIn').onchange = function () {
@@ -882,7 +893,7 @@
       zmniejsz(f, 1280).then(doBase64).then(function (b64) { return api('wgrajZdjecie', ['MIEJSCE', b64]); }).then(function (id) { zdj = id; $('zdjMiejsca').innerHTML = podglad(); })
         .catch(function (er) { $('zdjMiejsca').innerHTML = '<div class="msg err">' + e(er.message) + '</div>'; });
     };
-    $('nazwaOk').onclick = function () { var n = $('nazwaIn').value.trim(); if (!n) return; var pk = Math.max(1, Math.min(10, parseInt($('polekIn').value, 10) || 4)); zamknij(); ok(n, pk, zdj); };
+    $('nazwaOk').onclick = function () { var n = $('nazwaIn').value.trim(); if (!n) return; var pk = Math.max(1, Math.min(10, parseInt($('polekIn').value, 10) || 4)); zamknij(); ok(n, pk, zdj, typ, typ === 'zakaz' ? 0 : Math.max(0, Math.min(400, parseInt($('wysIn').value, 10) || 0))); };
   }
   function rozmiarObrazu(b) {
     return new Promise(function (ok, nie) { var u = URL.createObjectURL(b), i = new Image(); i.onload = function () { URL.revokeObjectURL(u); ok({ w: i.naturalWidth, h: i.naturalHeight }); }; i.onerror = nie; i.src = u; });
@@ -1005,7 +1016,7 @@
     h += '<button class="btn" id="domDodaj">+ Dodaj osobę</button><button class="btn primary" id="domZapisz">Zapisz domowników</button>';
     $('ustDom').innerHTML = h;
     S.edytowani = d.domownicy.map(function (o) { return JSON.parse(JSON.stringify(o)); });
-    $('ustPoj').innerHTML = POJ.map(function (p) { return '<div class="field"><label for="poj' + p + '">' + e(p) + '</label><input type="text" id="poj' + p + '" data-poj="' + p + '" maxlength="60" value="' + e(d.ust.POJEMNIKI[p] || '') + '"></div>'; }).join('') + '<button class="btn" id="pojZapisz">Zapisz opisy pojemników</button>';
+    $('ustPoj').innerHTML = POJ.map(function (p) { return '<div class="field"><label for="poj' + p + '">' + e(p) + '</label><input type="text" id="poj' + p + '" data-poj="' + p + '" maxlength="60" value="' + e(d.ust.POJEMNIKI[p] || '') + '"><label for="pojw' + p + '" style="margin-top:8px">Wysokość (cm)</label><input type="number" id="pojw' + p + '" data-pojw="' + p + '" min="5" max="150" inputmode="numeric" value="' + e(d.ust.POJEMNIKI_WYS[p] || '') + '"></div>'; }).join('') + '<p class="hint" style="margin-top:0">Wysokość służy do ostrzeżeń: pudełko wyższe niż miejsce na skosie się tam nie zmieści.</p><button class="btn" id="pojZapisz">Zapisz pojemniki</button>';
     $('kartaPlan').classList.toggle('hidden', !!d.ust.RZUT_ID);
     $('planSzer').value = d.ust.PLAN_SZER; $('planDl').value = d.ust.PLAN_DL;
     var lnk = bazaUrl() + '?k=' + encodeURIComponent(d.ust.KOD);
@@ -1217,7 +1228,8 @@
   function renderMapyForm(root) {
     root.querySelector('#fMapa').innerHTML = mapa({ sel: F.strefa, id: 'mapaForm' });
     var z = strefa(F.strefa);
-    root.querySelector('#fMiejsce').textContent = z ? 'Wybrano: ' + z.nazwa + ' (' + polekTxt(z.polek) + ')' : 'Dotknij strefy na planie.';
+    var wp = z && z.wys > 0 && F.pojemnik && S.dane.ust.POJEMNIKI_WYS[F.pojemnik] > z.wys;
+    root.querySelector('#fMiejsce').innerHTML = z ? 'Wybrano: <b>' + e(z.nazwa) + '</b> (' + polekTxt(z.polek) + (z.wys > 0 ? ', wysokość do ' + z.wys + ' cm' : '') + ')' + (wp ? '<br><span style="color:var(--blad);font-weight:700">Uwaga: pudełko „' + e(F.pojemnik.toLowerCase()) + '” ma ' + S.dane.ust.POJEMNIKI_WYS[F.pojemnik] + ' cm i może się tu nie zmieścić.</span>' : '') : 'Dotknij miejsca na mapce.';
     renderPolki(root);
   }
   function zmniejsz(plik, maxPx) {
@@ -1370,6 +1382,15 @@
     if ((b = t.closest('[data-akcja]'))) return akcja(b.dataset.akcja);
     if ((b = t.closest('[data-idz]'))) return pokazEkran(b.dataset.idz);
     if (t.closest('#wstecz')) return pokazEkran(RODZIC[S.ekran] || 'home');
+    if (t.closest('#rozZapisz')) return zapiszRozmiary();
+    if (t.closest('#rzutWgraj')) return $('inRzut').click();
+    if (t.closest('#rzutUsun')) { if (!confirm('Usunąć rzut z planu? Miejsca zostaną.')) return; return api('ustawRzut', ['', 0]).then(function () { S.dane.ust.RZUT_ID = ''; S.dane.ust.RZUT_PROP = 0; renderStrych(); podlaczRysowanie(); }).catch(function (er) { komunikat(er.message, true); }); }
+    if (t.closest('#pojZapisz')) {
+      var op = {}, wy = {};
+      Array.prototype.forEach.call(document.querySelectorAll('input[data-poj]'), function (i) { op[i.dataset.poj] = i.value; });
+      Array.prototype.forEach.call(document.querySelectorAll('input[data-pojw]'), function (i) { wy[i.dataset.pojw] = i.value; });
+      return api('ustawPojemniki', [op, wy]).then(function (x) { S.dane.ust.POJEMNIKI = x.opisy; S.dane.ust.POJEMNIKI_WYS = x.wys; komunikat('Zapisano pojemniki.'); }).catch(function (er) { komunikat(er.message, true); });
+    }
     if ((b = t.closest('[data-otworz]'))) return otworzWorek(b.dataset.otworz);
     if ((b = t.closest('[data-szybka]'))) { S.biezacy = b.dataset.id; return akcja(b.dataset.szybka); }
     if ((b = t.closest('[data-szos]'))) { S.sz.osoba = b.dataset.szos; return renderSzukam(); }
@@ -1387,12 +1408,12 @@
     // plan strychu
     if (t.closest('#planEdytuj')) { S.edytujPlan = !S.edytujPlan; S.wybranaStrefa = ''; renderStrych(); podlaczRysowanie(); return; }
     if (t.closest('#szybkiStart')) return zapiszStrefy([{ nazwa: 'Regał lewy', x: 3, y: 8, w: 18, h: 70, polek: 4 }, { nazwa: 'Regał prawy', x: 79, y: 8, w: 18, h: 70, polek: 4 }, { nazwa: 'Środek', x: 26, y: 20, w: 48, h: 45, polek: 1 }, { nazwa: 'Przy włazie', x: 26, y: 72, w: 48, h: 22, polek: 1 }]);
-    if ((b = t.closest('[data-zmien]'))) { var zz = strefa(b.dataset.zmien); return pytajStrefe('Miejsce', zz.nazwa, zz.polek, function (n, pk, zd) { zapiszStrefy(S.dane.strefy.map(function (x) { return x.id === zz.id ? strefaZ(x, { nazwa: n, polek: pk, zdjecie: zd }) : x; })); }, zz.zdjecie); }
+    if ((b = t.closest('[data-zmien]'))) { var zz = strefa(b.dataset.zmien); return pytajStrefe('Miejsce', zz.nazwa, zz.polek, function (n, pk, zd, ty, wy) { zapiszStrefy(S.dane.strefy.map(function (x) { return x.id === zz.id ? strefaZ(x, { nazwa: n, polek: pk, zdjecie: zd, typ: ty, wys: wy }) : x; })); }, zz.zdjecie, zz.typ, zz.wys); }
     if ((b = t.closest('[data-usunz]'))) { var uz = strefa(b.dataset.usunz), ile = S.dane.worki.filter(function (w) { return w.strefa === uz.id && w.status === 'strych'; }).length;
       if (!confirm('Usunąć strefę „' + uz.nazwa + '”?' + (ile ? ' ' + ile + ' worków straci lokalizację.' : ''))) return;
       return zapiszStrefy(S.dane.strefy.filter(function (x) { return x.id !== uz.id; })); }
     if ((b = t.closest('#mapaGlowna .strefa')) && !S.edytujPlan) { S.wybranaStrefa = S.wybranaStrefa === b.dataset.z ? '' : b.dataset.z; return renderStrych(); }
-    if ((b = t.closest('#mapaGlowna .strefa')) && S.edytujPlan) { var zs = strefa(b.dataset.z); return pytajStrefe('Miejsce', zs.nazwa, zs.polek, function (n, pk, zd) { zapiszStrefy(S.dane.strefy.map(function (x) { return x.id === zs.id ? strefaZ(x, { nazwa: n, polek: pk, zdjecie: zd }) : x; })); }, zs.zdjecie); }
+    if ((b = t.closest('#mapaGlowna .strefa')) && S.edytujPlan) { var zs = strefa(b.dataset.z); return pytajStrefe('Miejsce', zs.nazwa, zs.polek, function (n, pk, zd, ty, wy) { zapiszStrefy(S.dane.strefy.map(function (x) { return x.id === zs.id ? strefaZ(x, { nazwa: n, polek: pk, zdjecie: zd, typ: ty, wys: wy }) : x; })); }, zs.zdjecie, zs.typ, zs.wys); }
     // etykiety
     if (t.closest('#etDrukuj')) return drukuj();
     if ((b = t.closest('[data-ettryb]'))) { S.etTryb = b.dataset.ettryb; return renderEtykiety(); }
@@ -1423,7 +1444,7 @@
       if ((b = t.closest('#fPoj [data-poj]'))) { F.pojemnik = F.pojemnik === b.dataset.poj ? '' : b.dataset.poj; Array.prototype.forEach.call(root.querySelectorAll('#fPoj .chip'), function (c) { c.setAttribute('aria-pressed', c.dataset.poj === F.pojemnik); }); return; }
       if ((b = t.closest('[data-tryb]'))) { F.tryb = b.dataset.tryb; F.reczny = true; return renderDaty(root); }
       if ((b = t.closest('[data-polka]'))) { F.polka = F.polka === b.dataset.polka ? '' : b.dataset.polka; return renderPolki(root); }
-      if ((b = t.closest('#mapaForm .strefa'))) { F.strefa = F.strefa === b.dataset.z ? '' : b.dataset.z; return renderMapyForm(root); }
+      if ((b = t.closest('#mapaForm .strefa'))) { var zf = strefa(b.dataset.z); if (zf && zf.typ === 'zakaz') { $('fMsg').innerHTML = '<div class="msg err" role="alert">W miejscu „' + e(zf.nazwa) + '” nic nie kładziemy. Wybierz inne.</div>'; root.scrollTop = 0; return; } $('fMsg').innerHTML = ''; F.strefa = F.strefa === b.dataset.z ? '' : b.dataset.z; return renderMapyForm(root); }
       if ((b = t.closest('[data-rzusun]'))) { F.rzeczy.splice(+b.dataset.rzusun, 1); return renderRzeczy(root); }
       if (t.closest('#fRzeczDodaj')) return dodajRzecz(root);
       if ((b = t.closest('[data-fusun]'))) { F.zdjecia.splice(+b.dataset.fusun, 1); return renderZdjec(root); }

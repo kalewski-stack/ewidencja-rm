@@ -44,6 +44,13 @@ Po otwarciu są cztery duże przyciski:
 Pod przyciskami jest link „Więcej”: rozmiary dzieci, kartki do druku i ustawienia (domownicy, pojemniki).
 Zdjęcie miejsca dodajesz w Mapce → Zmień plan → Edytuj przy wybranym miejscu.
 
+## Mapowanie strychu: miejsca zakazane i niskie skosy
+
+Każde miejsce na mapce (Mapka → Zmień plan → dotknij miejsca) ma dwa ustawienia:
+- **Co tu można robić?**: „Można składować” albo „Nic nie kładziemy” (komin, wejście na strych). Miejsca zakazane są na planie ciemno kreskowane, nie da się w nich zapisać worka, a serwer też to odrzuca.
+- **Największa wysokość (cm)**: np. 120 pod niskim skosem albo 50 przy ścianie. Takie miejsca są na planie pomarańczowe. Gdy wybierzesz miejsce, a pudełko jest wyższe, kreator ostrzeże. Wysokości pudełek (małe, średnie, duże) ustawiasz w Więcej → Ustawienia → Standardowe pojemniki.
+Poszczególne miejsca możesz też opisać zdjęciem, żeby łatwiej było je rozpoznać na strychu.
+
 ## Rodzina, rozmiary i sezony
 
 - Arkusz startuje z listą: Jurek, Ania, Marysia, Piotr, Tosia, Julek, Misia, Gabi i pozycja **Dom (wspólne)** na firany, pościel i materiały. Imiona i **rok urodzenia** poprawisz w aplikacji (Ustawienia). Wiek liczy się sam co roku.
