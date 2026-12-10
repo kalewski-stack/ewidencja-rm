@@ -1,0 +1,1616 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Strych</title>
+<meta name="description" content="Domowy bank garderoby: co jest w którym worku na strychu, dla kogo, gdzie leży i kiedy wymienić.">
+<meta name="theme-color" content="#FFFFFF">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Strych">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="ikony/favicon-64.png">
+<link rel="apple-touch-icon" href="ikony/apple-touch-icon.png">
+<style>
+  /* Jasny, czytelny wygląd dla całej rodziny: duże litery, duże przyciski, mocny kontrast */
+  :root{
+    --grafit:#14213D; --szary:#4A5568; --piasek:#D5DEEB; --bez:#F2F6FB; --jasna:#F7FAFD; --biel:#FFFFFF;
+    --pom:#1F6FEB; --pom-ciemny:#1558C0; --pom-jasny:#E7F0FF; --pom2:#B45309;
+    --ok:#12805C; --ok-jasny:#E1F5EC; --uwaga-jasny:#FFF1D6; --blad:#C62828; --blad-jasny:#FDEAEA; --znacznik:#F97316;
+    --r-duze:28px; --r-karta:22px; --r-pole:14px;
+    --cien:0 1px 2px rgba(20,33,61,.06),0 4px 14px rgba(20,33,61,.07);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--bez);color:var(--grafit);font:19px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;padding-bottom:calc(150px + env(safe-area-inset-bottom))}
+  header{position:sticky;top:0;z-index:6;background:var(--biel);border-bottom:1px solid var(--piasek);padding:12px 18px 12px;padding-top:calc(12px + env(safe-area-inset-top));display:flex;align-items:center;justify-content:space-between;gap:12px}
+  header .marka{display:flex;align-items:center;gap:10px;font-size:26px;font-weight:800;letter-spacing:-.01em;color:var(--grafit)}
+  header .marka svg{width:36px;height:36px}
+  header .kto{min-height:48px;padding:6px 16px;border:2px solid var(--piasek);border-radius:999px;background:var(--biel);color:var(--grafit);font:inherit;font-size:17px;font-weight:700;text-align:center;line-height:1.15;cursor:pointer}
+  header .kto small{display:block;font-weight:500;font-size:13px;color:var(--pom)}
+  nav{position:fixed;left:0;right:0;bottom:0;z-index:7;display:flex;background:var(--biel);border-top:1px solid var(--piasek);padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -4px 16px rgba(20,33,61,.06)}
+  nav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:68px;padding:8px 2px;border:0;background:none;color:var(--szary);font:inherit;font-size:14px;font-weight:700;cursor:pointer;position:relative}
+  nav button svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  nav button[aria-selected=true]{color:var(--pom)}
+  nav button[aria-selected=true]::before{content:"";position:absolute;top:0;left:22%;right:22%;height:4px;border-radius:0 0 4px 4px;background:var(--pom)}
+  main{max-width:560px;margin:0 auto;padding:18px 16px}
+  .ekran{display:none} .ekran.on{display:block}
+  .hidden{display:none !important}
+  .card{background:var(--biel);border-radius:var(--r-karta);padding:18px;margin-bottom:16px;box-shadow:var(--cien)}
+  .card h3{margin:0 0 12px;font-size:21px;font-weight:800}
+  label{display:block;font-size:17px;font-weight:700;color:var(--grafit);margin:0 0 8px}
+  .field{margin-bottom:22px}
+  input[type=text],input[type=search],input[type=number],input[type=email],input[type=date],select,textarea{width:100%;min-height:58px;padding:13px 16px;border:2px solid var(--piasek);border-radius:var(--r-pole);background:var(--biel);color:var(--grafit);font:inherit;font-size:20px}
+  select{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%231F6FEB' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center;padding-right:46px}
+  textarea{resize:vertical;min-height:90px}
+  input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid var(--pom);outline-offset:2px}
+  ::placeholder{color:#7A8699}
+  .chips{display:flex;gap:10px;flex-wrap:wrap}
+  .chip{min-height:50px;padding:10px 18px;border:2px solid var(--piasek);background:var(--biel);border-radius:999px;font:inherit;font-size:18px;font-weight:600;color:var(--grafit);cursor:pointer;white-space:normal;max-width:100%;text-align:left;display:inline-flex;align-items:center;gap:8px}
+  .chip[aria-pressed=true]{background:var(--pom);color:#fff;border-color:var(--pom)}
+  .chip .kropka{width:12px;height:12px;border-radius:50%;flex:0 0 12px}
+  .chip[aria-pressed=true] .kropka{box-shadow:0 0 0 2px #fff}
+  .chips.przewijane .chip{white-space:nowrap}
+  .mapa-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:14px}
+  .mapa-wrap.zoom .mapa{width:210%}
+  .skaner{position:relative}
+  .skaner video{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:18px;background:#000;display:block}
+  .skaner .celownik{position:absolute;left:14%;right:14%;top:22%;bottom:22%;border:4px solid #fff;border-radius:22px;box-shadow:0 0 0 999px rgba(20,33,61,.45);pointer-events:none}
+  .chips.przewijane{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px 4px}
+  .chips.przewijane::-webkit-scrollbar{display:none}
+  .btn{width:100%;min-height:62px;padding:14px 22px;border:2px solid var(--pom);border-radius:18px;background:var(--biel);color:var(--pom);font:inherit;font-size:20px;font-weight:800;cursor:pointer;display:block}
+  .btn:active{transform:scale(.99)}
+  .btn.primary{background:var(--pom);border-color:var(--pom);color:#fff;box-shadow:0 4px 14px rgba(31,111,235,.3)}
+  .btn.dark{background:var(--grafit);border-color:var(--grafit);color:#fff}
+  .btn.danger{color:var(--blad);border-color:#F0B5B5}
+  .btn.mala{width:auto;min-height:50px;padding:8px 20px;font-size:17px;display:inline-block}
+  .btn:disabled{opacity:.45;box-shadow:none}
+  .stack>*{margin-bottom:12px} .stack>*:last-child{margin-bottom:0}
+  .row{display:flex;gap:12px} .row>*{flex:1;min-width:0}
+  .hint{font-size:16.5px;color:var(--szary);margin:10px 0 0;font-weight:400;line-height:1.45}
+  .msg{margin:0 0 14px;padding:16px 18px;border-radius:var(--r-pole);font-size:18px;font-weight:600;background:var(--ok-jasny);border-left:6px solid var(--ok)}
+  .msg.err{background:var(--blad-jasny);border-left-color:var(--blad)}
+  .pill{display:inline-block;padding:5px 12px;border-radius:999px;font-size:14.5px;font-weight:700;white-space:nowrap;line-height:1.3}
+  .pill.ok{background:#E8EEF7;color:var(--grafit)} .pill.cichy{background:#EEF1F5;color:var(--szary)}
+  .pill.toku{background:var(--pom-jasny);color:var(--pom-ciemny)} .pill.uwaga{background:var(--uwaga-jasny);color:var(--pom2)}
+  .pill.blad{background:var(--blad);color:#fff} .pill.ciemny{background:var(--grafit);color:#fff}
+  .fab{position:fixed;left:0;right:0;bottom:calc(70px + env(safe-area-inset-bottom));padding:10px 16px;display:flex;gap:10px;max-width:560px;margin:0 auto;z-index:5;pointer-events:none}
+  .fab .btn{pointer-events:auto;min-height:66px;font-size:21px;box-shadow:0 6px 20px rgba(20,33,61,.22)}
+  .fab .btn.primary{box-shadow:0 6px 20px rgba(31,111,235,.45)}
+  .fab .btn.skan{flex:0 0 auto;width:auto;padding:14px 22px;background:var(--biel)}
+
+  /* lista rzeczy */
+  .szukaj{margin-bottom:12px}
+  .szukaj input{min-height:62px;font-size:21px;border-radius:18px;border-color:#B9C7DB}
+  .filtry{margin-bottom:14px}
+  .filtry select{margin-top:2px}
+  .baner{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--uwaga-jasny);border-radius:var(--r-karta);padding:16px 18px;margin-bottom:14px;cursor:pointer;border:0;border-left:8px solid #F59E0B;width:100%;font:inherit;color:var(--grafit);text-align:left;box-shadow:var(--cien)}
+  .baner.info{background:var(--pom-jasny);border-left-color:var(--pom)}
+  .baner b{font-size:20px;font-weight:800} .baner span{font-size:16.5px;line-height:1.35}
+  .worek{display:flex;gap:14px;background:var(--biel);border-radius:var(--r-karta);padding:12px;margin-bottom:12px;cursor:pointer;border:0;width:100%;text-align:left;font:inherit;color:inherit;box-shadow:var(--cien)}
+  .worek:active{background:var(--jasna)}
+  .worek .foto{flex:0 0 100px;height:100px;border-radius:16px;background:#DFE7F2 center/cover no-repeat}
+  .worek .tresc{flex:1;min-width:0}
+  .worek .nr{font-size:14.5px;font-weight:800;letter-spacing:.04em;color:var(--pom)}
+  .worek .dla{font-size:22px;font-weight:800;line-height:1.2;margin:2px 0 3px}
+  .worek .meta{font-size:16.5px;color:var(--szary);line-height:1.35}
+  .worek .pills{margin-top:7px;display:flex;gap:6px;flex-wrap:wrap}
+  .worek.zdjety{opacity:.65}
+  .pusto{text-align:center;color:var(--szary);padding:36px 12px;font-size:18px}
+  .worek .powod{font-size:16px;color:var(--grafit);margin-top:6px;line-height:1.35}
+  .worek .ranga{display:inline-block;background:var(--znacznik);color:#fff;border-radius:50%;width:26px;height:26px;line-height:26px;text-align:center;font-size:15px;font-weight:800;margin-right:8px}
+  .wyniki-info{font-size:17px;color:var(--szary);margin:0 4px 12px}
+  #e-gar.szuka #baner,#e-gar.szuka #fInne,#e-gar.szuka .wiecej{display:none}
+
+  /* mapa strychu */
+  .mapa{position:relative;width:100%;background:#fff;border:3px solid #7B8CA6;border-radius:14px;overflow:hidden;touch-action:pan-y;
+        background-image:linear-gradient(#E6ECF5 1px,transparent 1px),linear-gradient(90deg,#E6ECF5 1px,transparent 1px);background-size:10% 10%}
+  .mapa.edycja{touch-action:none;cursor:crosshair;border-color:var(--pom)}
+  .mapa .strefa{position:absolute;border:2.5px solid #5B8DEF;background:rgba(31,111,235,.1);border-radius:8px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:14px;font-weight:800;line-height:1.1;padding:2px;overflow:hidden;color:var(--grafit);cursor:pointer;font-family:inherit}
+  .mapa .strefa.sel{border-color:var(--znacznik);background:rgba(249,115,22,.28);z-index:2}
+  .mapa .strefa.sel::after{content:"";position:absolute;width:20px;height:20px;border-radius:50%;background:var(--znacznik);box-shadow:0 0 0 0 rgba(249,115,22,.6);animation:puls 1.6s infinite;right:5px;top:5px}
+  .mapa .strefa .licz{position:absolute;left:5px;bottom:4px;background:var(--grafit);color:#fff;border-radius:999px;padding:0 8px;font-size:13px;font-weight:700}
+  .mapa .strefa .numer{position:absolute;left:4px;top:4px;background:var(--znacznik);color:#fff;border-radius:50%;width:24px;height:24px;font-size:14px;line-height:24px;text-align:center}
+  .mapa .szkic{position:absolute;border:3px dashed var(--znacznik);background:rgba(249,115,22,.2);z-index:3;pointer-events:none}
+  .mapa .wlaz{position:absolute;right:8px;bottom:5px;font-size:12px;color:var(--szary);font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+  .mapa .strefa.zakaz{background:repeating-linear-gradient(45deg,rgba(20,33,61,.62),rgba(20,33,61,.62) 7px,rgba(20,33,61,.46) 7px,rgba(20,33,61,.46) 14px);border-color:var(--grafit);color:#fff;cursor:not-allowed}
+  .mapa .strefa.niska{background:rgba(245,158,11,.2);border-color:#E08A00}
+  .mapa .strefa small.wys{display:block;font-size:11.5px;font-weight:700;opacity:.9;margin-top:2px}
+  .mapa.zrzutem{background-image:none}
+  .mapa .rzut{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none;user-select:none;-webkit-user-drag:none}
+  .mapa.zrzutem .strefa{background:rgba(255,255,255,.35);border-color:var(--pom)}
+  .mapa.zrzutem .strefa.zakaz{background:repeating-linear-gradient(45deg,rgba(20,33,61,.78),rgba(20,33,61,.78) 7px,rgba(20,33,61,.6) 7px,rgba(20,33,61,.6) 14px);border-color:var(--grafit);color:#fff}
+  .mapa.zrzutem .strefa.niska{background:rgba(245,158,11,.3);border-color:#E08A00}
+  .mapa .strefa .n0{position:absolute;left:3px;top:1px;font-size:11px;font-weight:800;color:var(--pom-ciemny);opacity:.85}
+  .mapa .strefa.zakaz .n0{color:#fff}
+  .mapa .strefa.mikro{padding:0;font-size:12px;font-weight:800;color:var(--pom-ciemny);overflow:visible}
+  .mapa .strefa.mikro .n0{position:static;font-size:12.5px;opacity:1}
+  .mapa .strefa.mikro > span:not(.licz):not(.numer){display:none}
+  .legenda{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 6px;border:0;border-bottom:1px solid var(--piasek);background:none;font:inherit;font-size:18px;text-align:left;color:var(--grafit);cursor:pointer}
+  .legenda b{flex:0 0 34px;height:34px;border-radius:50%;background:var(--pom-jasny);color:var(--pom-ciemny);display:flex;align-items:center;justify-content:center;font-size:15px}
+  .legenda.zak b{background:var(--grafit);color:#fff}
+  .legenda.wys b{background:var(--uwaga-jasny);color:var(--pom2)}
+  .legenda span{flex:1;min-width:0;line-height:1.25}
+  .legenda small{color:var(--szary);font-size:15px;font-weight:700;white-space:nowrap}
+  .mapa .strefa.mala{font-size:11.5px;padding:1px} .mapa .strefa.mala small.wys{display:none}
+  .mapa.zrzutem .strefa.sel{background:rgba(249,115,22,.4);border-color:var(--znacznik)}
+  @keyframes puls{70%{box-shadow:0 0 0 14px rgba(249,115,22,0)}100%{box-shadow:0 0 0 0 rgba(249,115,22,0)}}
+  @media (prefers-reduced-motion:reduce){.mapa .strefa.sel::after{animation:none}}
+  .wiersz-strefy{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--piasek)}
+  .wiersz-strefy span{flex:1;font-size:18px;font-weight:700}
+
+  /* okna (arkusze od dołu) */
+  .modal-bg{position:fixed;inset:0;background:rgba(20,33,61,.55);display:none;align-items:flex-end;justify-content:center;z-index:20}
+  #modal2Bg{z-index:30}
+  .modal-bg.on{display:flex}
+  .modal{background:var(--bez);border-radius:var(--r-duze) var(--r-duze) 0 0;padding:22px 16px calc(28px + env(safe-area-inset-bottom));width:100%;max-width:560px;max-height:95vh;overflow:auto}
+  .modal.maly{background:var(--biel)}
+  .modal h2{margin:0 0 14px;font-size:26px;font-weight:800;line-height:1.2}
+  .modal .glowa{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}
+  .modal .glowa h2{margin:0}
+  .zamknij{border:2px solid var(--piasek);background:var(--biel);border-radius:50%;width:52px;height:52px;font-size:28px;line-height:1;cursor:pointer;color:var(--grafit);flex:0 0 52px}
+  #modal.formn{counter-reset:krok}
+  #modal.formn label.k::before{counter-increment:krok;content:counter(krok) ". ";color:var(--pom)}
+  .zdjecia{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px 16px;padding:0 16px}
+  .zdjecia img{flex:0 0 90%;width:90%;max-height:62vh;object-fit:contain;background:#DFE7F2;border-radius:18px;scroll-snap-align:center}
+  .zdjecia.edycja img,.zdjecia.edycja .dod{flex:0 0 110px;width:110px;height:110px;object-fit:cover}
+  .zdjecia .miniatura{position:relative;flex:0 0 110px}
+  .zdjecia .miniatura button{position:absolute;right:4px;top:4px;width:34px;height:34px;border-radius:50%;border:0;background:var(--grafit);color:#fff;font-size:20px;cursor:pointer;line-height:1}
+  .foto-przyciski{display:flex;gap:10px;margin-bottom:6px}
+  .foto-przyciski .btn{padding:14px 10px;font-size:18px}
+  .info{display:grid;grid-template-columns:auto 1fr;gap:10px 16px;font-size:18px;margin-bottom:16px;background:var(--biel);border-radius:var(--r-karta);padding:16px;box-shadow:var(--cien)}
+  .info dt{color:var(--szary);font-size:15px;font-weight:700;padding-top:3px}
+  .info dd{margin:0;font-weight:600}
+  .duzy-nr{font-size:15px;font-weight:800;letter-spacing:.06em;color:var(--pom)}
+  .qr-box{background:#fff;border-radius:16px;padding:14px;display:flex;justify-content:center;border:2px solid var(--piasek)}
+  .qr-box svg{width:210px;height:210px}
+  video#kamera{width:100%;border-radius:16px;background:#000}
+  .et-wiersz{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--piasek);font-size:18px}
+  .et-wiersz input{width:26px;height:26px;flex:0 0 26px;accent-color:var(--pom)}
+  .kropka{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px}
+  .tab-roz{width:100%;font-size:17px;border-collapse:collapse}
+  .tab-roz tr.biez td{background:var(--pom-jasny);font-weight:800}
+  .tab-roz td,.tab-roz th{padding:9px 8px;border-bottom:1px solid var(--piasek);text-align:left}
+  .tab-roz th{font-size:14px;color:var(--szary)}
+  details.wiecej summary{color:var(--pom);font-size:18px}
+  details summary{cursor:pointer;font-weight:800;font-size:19px;min-height:48px;display:flex;align-items:center}
+  .podglad-wrap{overflow:hidden;border-radius:12px;border:1px solid var(--piasek);background:#fff}
+  /* kartki A5 (dwie na arkuszu A4), druk czarno-biały */
+  .strona{width:210mm;height:297mm;background:#fff;color:#000;position:relative;break-after:page;page-break-after:always;font-family:Arial,Helvetica,sans-serif}
+  .strona:last-child{break-after:auto;page-break-after:auto}
+  .strona::after{content:"";position:absolute;left:0;right:0;top:148.5mm;border-top:.25mm dashed #999}
+  .et5{position:absolute;left:0;width:210mm;height:148.5mm;padding:7mm 9mm 7mm;display:flex;flex-direction:column;overflow:hidden}
+  .et5.g{top:0} .et5.d{top:148.5mm}
+  .et5::before{content:"";position:absolute;inset:3.5mm;border:.9mm solid #000;border-radius:4mm;pointer-events:none}
+  .et5 .gora{display:flex;align-items:flex-start;justify-content:space-between;gap:6mm;padding:0 3mm}
+  .et5 .wl{font-weight:900;line-height:1.02;min-width:0;word-break:break-word}
+  .et5 .wl.w1{font-size:23mm} .et5 .wl.w2{font-size:18mm} .et5 .wl.w3{font-size:14mm} .et5 .wl.w4{font-size:11.5mm} .et5 .wl.w5{font-size:9mm}
+  .et5 .nrb{font-weight:900;font-size:15mm;line-height:1;white-space:nowrap;border:.9mm solid #000;border-radius:3mm;padding:1.5mm 3mm}
+  .et5 .sez{font-size:11mm;font-weight:900;line-height:1.1;padding:1mm 3mm 0}
+  .et5 .rod{font-size:7.5mm;font-weight:700;line-height:1.15;padding:0 3mm}
+  .et5 .dat{font-size:5.5mm;color:#222;padding:.8mm 3mm 0}
+  .et5 .dol{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:5mm;padding:1mm 3mm 0}
+  .et5 .dol svg{height:100%;width:auto;max-height:98mm;aspect-ratio:1/1;flex:0 0 auto}
+  .et5 .bok{flex:1;min-width:0;text-align:center;line-height:1.15}
+  .et5 .bok .k{font-size:5mm;font-weight:800;letter-spacing:.12em}
+  .et5 .bok .v{font-size:14mm;font-weight:900;margin-top:1mm;word-break:break-word}
+  .et5 .bok .v.s{font-size:10.5mm;white-space:nowrap} .et5 .bok .v.m{font-size:8mm}
+  .et5 .bok.r{font-size:5.6mm;font-weight:700}
+  .et5 .linia{border-bottom:.5mm solid #000;height:10mm;margin:0 3mm;position:relative;font-size:5mm;color:#444}
+  .podglad-wrap{overflow:hidden;border-radius:12px;border:1px solid var(--piasek);background:#fff;margin-bottom:6px}
+  @media print{
+    @page{size:A4 portrait;margin:0}
+    body.druk > *:not(#arkuszDruk){display:none !important}
+    body.druk{background:#fff;padding:0}
+    body.druk #arkuszDruk{display:block !important;position:static}
+    body.druk .strona{transform:none !important}
+    body.druk .strona::after{border-top-color:#bbb}
+  }
+
+  /* ekran startowy i ścieżki */
+  body{padding-bottom:calc(40px + env(safe-area-inset-bottom))}
+  .tytul{font-size:30px;font-weight:800;margin:4px 4px 16px;line-height:1.15}
+  .wstecz{min-height:52px;padding:6px 18px 6px 12px;border:2px solid var(--piasek);border-radius:999px;background:var(--biel);color:var(--pom);font:inherit;font-size:19px;font-weight:800;cursor:pointer}
+  .kafle{display:flex;flex-direction:column;gap:16px}
+  .kafel{display:flex;align-items:center;gap:18px;width:100%;min-height:122px;padding:18px 20px;border:0;border-radius:26px;background:var(--biel);color:var(--grafit);font:inherit;text-align:left;cursor:pointer;box-shadow:var(--cien);position:relative}
+  .kafel:active{transform:scale(.99)}
+  .kafel .ikona{flex:0 0 74px;width:74px;height:74px;border-radius:22px;background:var(--pom-jasny);display:flex;align-items:center;justify-content:center;color:var(--pom)}
+  .kafel .ikona svg{width:44px;height:44px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .kafel b{display:block;font-size:28px;font-weight:800;line-height:1.15}
+  .kafel .opis{display:block;font-size:18px;color:var(--szary);margin-top:4px;line-height:1.3}
+  .kafel.glowny{background:var(--pom);color:#fff;box-shadow:0 8px 24px rgba(31,111,235,.35)}
+  .kafel.glowny .ikona{background:rgba(255,255,255,.2);color:#fff} .kafel.glowny .opis{color:#E3EEFF}
+  .kafel.alert{background:var(--uwaga-jasny)} .kafel.alert .ikona{background:#FFE3A8;color:var(--pom2)}
+  .kafel .plakietka{position:static;margin-left:auto;flex:0 0 auto;min-width:46px;height:46px;padding:0 12px;border-radius:999px;background:var(--blad);color:#fff;font-size:22px;font-weight:800;display:flex;align-items:center;justify-content:center}
+  .ranga{display:inline-block;background:var(--znacznik);color:#fff;border-radius:50%;text-align:center;font-weight:800}
+  .link-maly{display:block;margin:22px auto 0;padding:12px 20px;border:0;background:none;color:var(--pom);font:inherit;font-size:19px;font-weight:700;text-decoration:underline;cursor:pointer}
+  .postep-t{font-size:17px;font-weight:800;color:var(--pom);margin-bottom:8px}
+  .postep-pasek{height:10px;background:#DCE6F5;border-radius:99px;overflow:hidden;margin-bottom:20px}
+  .postep-pasek div{height:100%;background:var(--pom);border-radius:99px;transition:width .2s}
+  .kt{font-size:28px;font-weight:800;margin:0 0 8px;line-height:1.2}
+  .przy-dole{position:sticky;bottom:0;padding:14px 0 calc(14px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(242,246,251,0),var(--bez) 28%)}
+  .wynik{background:#fff;border-radius:var(--r-karta);padding:16px;margin-bottom:16px;box-shadow:var(--cien)}
+  .wynik .miejsce{font-size:26px;font-weight:800;line-height:1.15}
+  .wynik .podtytul{font-size:18px;color:var(--szary);margin-top:2px}
+  .fotki{display:flex;gap:10px;margin:14px 0}
+  .fotki figure{margin:0;flex:1;min-width:0}
+  .fotki img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:16px;background:#DFE7F2;display:block}
+  .fotki figcaption{font-size:14.5px;color:var(--szary);margin-top:5px;font-weight:700}
+  .grupa-t{font-size:23px;font-weight:800;margin:24px 4px 10px;line-height:1.2}
+  .grupa-t small{font-weight:600;color:var(--szary);font-size:16.5px;display:block;margin-top:2px}
+  .przyp-akcje{display:flex;gap:10px;margin-top:10px}
+  .przyp-akcje .btn{min-height:54px;font-size:18px;padding:10px}
+  .strefa-foto{width:100%;max-height:280px;object-fit:cover;border-radius:16px;display:block;margin-bottom:6px}
+  .ok-duze{text-align:center;padding:36px 16px;background:var(--ok-jasny);border-radius:var(--r-karta);font-size:24px;font-weight:800;color:var(--ok)}
+  #arkuszDruk{display:none}
+  .modal.krokowy{height:100vh;height:100dvh;max-height:100dvh;border-radius:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
+  .krokowy .gorny{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+  .krokowy .gorny .postep-t{margin:0;white-space:nowrap;font-size:16px}
+  .krokowy .gorny .postep-pasek{flex:1;margin:0}
+  .krokowy .zamknij{width:46px;height:46px;flex:0 0 46px;font-size:26px}
+  .krokowy .kroki{flex:1;min-height:0;overflow-y:auto;padding-top:2px}
+  .krokowy .kt{font-size:27px;margin:2px 0 14px}
+  .krokowy .dolne{display:flex;gap:10px;padding-top:8px}
+  .krokowy .dolne .btn{min-height:60px}
+  .krokowy .zdjecia.edycja{margin:0 0 12px;padding:0}
+  .krokowy .foto-przyciski .btn{min-height:56px;font-size:18px}
+  .podsum{font-size:18px;color:var(--szary);margin:0 0 12px;line-height:1.35}
+  .miejsce-l{font-size:22px;font-weight:800;line-height:1.2;margin:8px 0 4px}
+  .meta-l{font-size:16.5px;color:var(--szary);line-height:1.3;margin-bottom:6px}
+  .dwie{display:flex;gap:8px;align-items:stretch}
+  .dwie .foto-box{flex:1;min-width:0;overflow:hidden;border-radius:16px;background:#DFE7F2}
+  .dwie .foto-box .zdjecia{margin:0;padding:0;gap:0;height:100%}
+  .dwie .foto-box img{flex:0 0 100%;width:100%;max-height:none;height:26vh;height:26dvh;object-fit:cover;border-radius:0}
+  .mapa .strefa.lit{font-size:24px;padding:0} .mapa .strefa.lit .wys{display:none}
+  .mapa-mini .strefa.zakaz > span{display:none}
+  .mapa-mini .strefa.zakaz .licz{display:none}
+
+  /* ===== uproszczony układ: każdy widok mieści się na jednym ekranie telefonu ===== */
+  header{padding:8px 14px;padding-top:calc(8px + env(safe-area-inset-top))}
+  header .marka{font-size:24px} header .marka svg{width:32px;height:32px}
+  .wstecz,header .kto{min-height:46px}
+  main{padding:12px 16px 16px}
+  body{padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+  .ekran.on{min-height:calc(100vh - 112px - env(safe-area-inset-top) - env(safe-area-inset-bottom));min-height:calc(100dvh - 112px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+  #e-home.on{display:flex;flex-direction:column}
+  #e-home .kafle{flex:1}
+  #e-home .kafel{flex:1;min-height:84px;max-height:180px;padding:10px 18px}
+  .kafel b{font-size:30px}
+  .kafel .opis,#przypOpis{display:none}
+  .kafel{position:relative} .kafel .plakietka{position:absolute;top:-10px;right:-4px;margin:0;min-width:44px;height:44px;box-shadow:0 2px 8px rgba(20,33,61,.3);border:3px solid var(--bez)}
+  .kafel > span:nth-child(2){min-width:0}
+  .kafel .ikona{flex:0 0 64px;width:64px;height:64px}
+  .link-maly{margin:12px auto 0;padding:8px 16px;font-size:18px}
+  #skan{margin-top:10px !important;min-height:54px;font-size:18px}
+  .tytul.m{font-size:24px;margin:0 2px 6px}
+  .grupa{margin-bottom:8px}
+  @media (max-height:700px){.tytul.m{display:none}.kafel b{font-size:26px}}
+  .grupa .chips{gap:8px}
+  .grupa label{font-size:15px;margin-bottom:6px;color:var(--szary)}
+  .chip.mini{min-height:44px;padding:6px 14px;font-size:17px}
+  .dwa{display:flex;gap:10px} .dwa .btn{flex:1}
+  .przy-dole{background:none;padding:10px 0 calc(6px + env(safe-area-inset-bottom))}
+  .mapa-mini{margin:0 auto}
+  .wiersz{display:flex;align-items:center;gap:12px;width:100%;min-height:72px;padding:8px 10px;margin-bottom:8px;border:0;border-radius:18px;background:var(--biel);box-shadow:var(--cien);font:inherit;color:var(--grafit);text-align:left;cursor:pointer}
+  .wiersz .ranga{flex:0 0 32px;width:32px;height:32px;line-height:32px;font-size:16px;margin:0}
+  .wiersz-t{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}
+  .wiersz-t b{font-size:20px;font-weight:800} .wiersz-t small{font-size:15.5px;color:var(--szary)}
+  .wiersz-t small.pow{color:var(--grafit);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .foto-s{flex:0 0 58px;width:58px;height:58px;border-radius:12px;background:#DFE7F2 center/cover no-repeat}
+  .wynik1{background:var(--biel);border-radius:var(--r-karta);padding:12px;margin:10px 0;box-shadow:var(--cien)}
+  .wynik1 .miejsce{font-size:24px;font-weight:800;line-height:1.15;display:flex;gap:10px;align-items:center}
+  .wynik1 .podtytul{font-size:16.5px;color:var(--szary);margin:2px 0 8px}
+  .fotki.mini{margin:8px 0}
+  .fotki.mini img{aspect-ratio:auto;height:21vh;height:21dvh;object-fit:cover}
+  .przyp{margin-bottom:10px}
+  .przyp .wiersz{margin-bottom:4px}
+  .przyp-akcje .btn{min-height:46px;font-size:17px}
+  .roz-w{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--piasek)}
+  .roz-w b{font-size:19px} .roz-w small{display:block;color:var(--szary);font-size:14px;font-weight:600}
+  .roz-w select{min-height:50px;padding:6px 30px 6px 10px;font-size:18px;background-position:right 8px center}
+  .roz-gl{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:8px;font-size:14px;color:var(--szary);font-weight:700;padding:0 0 2px}
+
+</style>
+</head>
+<body>
+
+<header>
+  <div class="marka" id="marka">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 15 16 4l13 11" fill="none" stroke="#1F6FEB" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 14v13h18V14" fill="none" stroke="#14213D" stroke-width="2.6" stroke-linejoin="round"/><rect x="12" y="17" width="3.6" height="3.6" fill="#F97316"/><rect x="16.8" y="17" width="3.6" height="3.6" fill="#1F6FEB"/><rect x="12" y="21.8" width="3.6" height="3.6" fill="#1F6FEB"/></svg>
+    Strych
+  </div>
+  <button class="wstecz hidden" id="wstecz" type="button">‹ Wstecz</button>
+  <button class="kto" id="kto" type="button"></button>
+</header>
+
+<main>
+  <div id="komunikat"></div>
+
+  <section id="e-login" class="ekran">
+    <div class="card stack">
+      <h3>Wejście do domowego strychu</h3>
+      <div class="field"><label for="kod">Kod domu</label><input type="text" id="kod" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="np. k7mw2xq9ab"></div>
+      <button class="btn primary" id="loginOk">Wejdź</button>
+      <p class="hint">Kod podaje osoba, która założyła arkusz. Wpisujesz go raz na każdym telefonie.</p>
+    </div>
+  </section>
+
+  <section id="e-home" class="ekran">
+    <div class="kafle">
+      <button class="kafel glowny" id="dodaj" type="button"><span class="ikona"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><span><b>Na strych</b></span></button>
+      <button class="kafel" data-idz="szukam" type="button"><span class="ikona"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></span><span><b>Szukam</b></span></button>
+      <button class="kafel" data-idz="strych" type="button"><span class="ikona"><svg viewBox="0 0 24 24"><path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20z"/><path d="M9 4v13.5M15 6.5V20"/></svg></span><span><b>Mapka</b></span></button>
+      <button class="kafel" id="kafelPrzyp" data-idz="przyp" type="button"><span class="ikona"><svg viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 1 1 12 0v6l1.5 2h-15z"/><path d="M10 21h4"/></svg></span><span><b>Przypomnienia</b></span><span class="plakietka hidden" id="przypLicz"></span></button>
+    </div>
+    <button class="link-maly" data-idz="wiecej" type="button">Więcej</button>
+    <button class="btn hidden" id="skan" type="button" style="margin-top:18px">Skanuj kod na worku</button>
+  </section>
+
+  <section id="e-wiecej" class="ekran">
+    <h1 class="tytul">Więcej</h1>
+    <div class="stack">
+      <button class="btn" data-idz="roz" type="button">Rozmiary dzieci</button>
+      <button class="btn" data-idz="etykiety" type="button">Kartki do wydruku (kod QR)</button>
+      <button class="btn" data-idz="ust" type="button">Ustawienia i domownicy</button>
+    </div>
+  </section>
+
+  <section id="e-szukam" class="ekran">
+    <h1 class="tytul m">Czego szukasz?</h1>
+    <div class="grupa"><label>Czyje</label><div class="chips" id="szOsoby"></div></div>
+    <div class="grupa"><label>Co</label><div class="chips" id="szRodzaj"></div></div>
+    <div class="grupa"><label>Sezon</label><div class="chips" id="szSezon"></div></div>
+    <div class="grupa"><input type="search" id="szQ" placeholder="Nazwa, np. czarne kozaki" autocomplete="off"></div>
+    <div class="przy-dole dwa"><button class="btn" id="szWyczysc" type="button" style="flex:.55">Wyczyść</button><button class="btn primary" id="szPokaz" type="button">Pokaż</button></div>
+  </section>
+
+  <section id="e-wyniki" class="ekran">
+    <div id="wynikiOpis"></div>
+    <div id="wynikiBox"></div>
+  </section>
+
+  <section id="e-przyp" class="ekran">
+    <div id="przypBox"></div>
+  </section>
+
+  <section id="e-strych" class="ekran">
+    <div id="planBox"></div>
+    <div class="dwa przy-dole" id="mapaPrzyciski"><button class="btn" id="legendaBtn" type="button">Lista miejsc</button><button class="btn" id="planEdytuj" type="button">Zmień plan</button></div>
+    <p class="hint hidden" id="planHint"></p>
+    <div id="planDodatki"></div>
+    <div id="strefaLista"></div>
+    <div id="strefaLegenda"></div>
+  </section>
+
+  <section id="e-roz" class="ekran">
+    <div id="rozLista"></div>
+    
+  </section>
+
+  <section id="e-etykiety" class="ekran">
+    <div class="card stack">
+      <h3>Kartki z kodem QR (format A5)</h3>
+      <div class="chips" id="etTryb"></div>
+      <div id="etOpis">
+        
+        <div id="etLista"></div>
+        <button class="btn mala" id="etNic" type="button" style="margin-top:10px">Odznacz wszystkie</button>
+      </div>
+      <div id="etPuste" class="hidden">
+        
+        <div class="row">
+          <div class="field" style="margin:0"><label for="etOd">Od numeru</label><input type="number" id="etOd" min="1" max="9999" inputmode="numeric"></div>
+          <div class="field" style="margin:0"><label for="etIle">Ile kartek</label><input type="number" id="etIle" min="1" max="20" inputmode="numeric" value="4"></div>
+        </div>
+      </div>
+      <div class="field" style="margin:0"><label for="etPoz">Zacznij od</label><select id="etPoz"><option value="1">górnej połowy kartki</option><option value="2">dolnej połowy kartki</option></select></div>
+      
+      <button class="btn primary" id="etDrukuj">Wydrukuj</button>
+      
+    </div>
+  </section>
+
+  <section id="e-ust" class="ekran">
+    <div class="card stack"><h3>Domownicy</h3><div id="ustDom"></div></div>
+    <div class="card stack"><h3>Standardowe pojemniki</h3><div id="ustPoj"></div></div>
+    <div class="card stack" id="kartaPlan">
+      <h3>Wymiary strychu (jeśli nie ma rzutu)</h3>
+      <div class="row">
+        <div><label for="planSzer">Szerokość (m)</label><input type="number" id="planSzer" inputmode="decimal" step="0.5"></div>
+        <div><label for="planDl">Długość (m)</label><input type="number" id="planDl" inputmode="decimal" step="0.5"></div>
+      </div>
+      <button class="btn" id="planZapisz">Zapisz wymiary</button>
+    </div>
+    <div class="card stack">
+      <h3>Dodaj telefon domownika</h3>
+      
+      <div class="qr-box" id="zapros"></div>
+      <button class="btn" id="kopiujLink">Skopiuj link zaproszenia</button>
+    </div>
+    <div class="card stack">
+      <h3>Przypomnienia</h3>
+      
+    </div>
+    <div class="card stack"><button class="btn" id="wyloguj">Wyloguj z tego telefonu</button></div>
+  </section>
+</main>
+
+<div class="modal-bg" id="modalBg"><div class="modal" id="modal" role="dialog" aria-modal="true"></div></div>
+<div class="modal-bg" id="modal2Bg"><div class="modal maly" id="modal2" role="dialog" aria-modal="true"></div></div>
+<div id="arkuszDruk"></div>
+
+<script src="qrcode.js"></script>
+<script src="jsqr.js"></script>
+<script>
+(function () {
+  'use strict';
+  var API_URL = window.STRYCH_API || '';
+  var PALETA = ['#E87229', '#3B7EA1', '#6B8E4E', '#B5527A', '#8A6BBE', '#C9A227', '#2F9C95', '#7A7A7A'];
+  var SEZ4 = ['Wiosna', 'Lato', 'Jesień', 'Zima'];
+  var SEZ_START = { 'Wiosna': '03-01', 'Lato': '06-01', 'Jesień': '09-01', 'Zima': '12-01' };
+  var STATUSY = ['Wyrośnięte', 'Do oddania'];
+  var DOMOWE = ['Firany', 'Pościel', 'Materiały', 'Koce', 'Inne domowe'];
+  var RODZAJE = ['Odzież', 'Obuwie', 'Dom'];
+  var POJ = ['Małe', 'Średnie', 'Duże'];
+  var UBR = ['56', '62', '68', '74', '80', '86', '92', '98', '104', '110', '116', '122', '128', '134', '140', '146', '152', '158', '164', '170', 'XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL'];
+  var UBR_WIEK = { '56': 0, '62': .25, '68': .5, '74': .75, '80': 1, '86': 1.5, '92': 2, '98': 3, '104': 4, '110': 5, '116': 6, '122': 7, '128': 8, '134': 9, '140': 10, '146': 11, '152': 12, '158': 13, '164': 14, '170': 15 };
+  var BUTY = []; for (var bi = 16; bi <= 47; bi++) BUTY.push(String(bi));
+  // orientacyjnie: wzrost i numer buta wg wieku (każde dziecko rośnie we własnym tempie)
+  var TABELA = [[0, 'do 3 mies.', '56–62', '16–17'], [.3, '3–6 mies.', '68', '18'], [.5, '6–9 mies.', '74', '19'], [.75, '9–12 mies.', '80', '20'], [1, '1 rok', '80–86', '21'], [1.5, '1,5 roku', '86', '22'],
+    [2, '2 lata', '92', '23–24'], [3, '3 lata', '98', '25–26'], [4, '4 lata', '104', '27–28'], [5, '5 lat', '110', '29–30'], [6, '6 lat', '116', '30–31'], [7, '7 lat', '122', '32–33'], [8, '8 lat', '128', '33–34'],
+    [9, '9 lat', '134', '34–35'], [10, '10 lat', '140', '35–36'], [11, '11 lat', '146', '36–37'], [12, '12 lat', '152', '37–38'], [13, '13 lat', '158', '38–39'], [14, '14 lat', '164', '39–40'], [15, '15 lat', '170', '40–41']];
+  var S = { k: null, kto: null, dane: null, ekran: 'gar', edytujPlan: false, wybranaStrefa: '', offline: false,
+            sz: { osoba: '', rodzaj: '', sezon: '', rozmiar: '', q: '', zdjete: false } };
+  var F = null;          // stan formularza worka
+
+  /* ---------- narzędzia ---------- */
+  function $(id) { return document.getElementById(id); }
+  function e(s) { return String(s === null || s === undefined ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function zapamietaj(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (x) {} }
+  function odczytaj(k) { try { return localStorage.getItem(k); } catch (x) { return null; } }
+  function pl(s) { return s ? s.slice(8, 10) + '.' + s.slice(5, 7) + '.' + s.slice(0, 4) : ''; }
+  function fmt(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function dt(s) { return new Date(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10), 12); }
+  function plusDni(s, n) { var d = dt(s); d.setDate(d.getDate() + n); return fmt(d); }
+  function plusMies(s, n) { var d = dt(s), dz = d.getDate(); d.setDate(1); d.setMonth(d.getMonth() + n); d.setDate(Math.min(dz, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate())); return fmt(d); }
+  function dzis() { return (S.dane && S.dane.dzis) || fmt(new Date()); }
+  function nastepna(md) {            // najbliższa przyszła data o danym dniu i miesiącu ("09-15")
+    var t = dzis(), r = +t.slice(0, 4), d = r + '-' + md;
+    return d > t ? d : (r + 1) + '-' + md;
+  }
+  function osoba(id) { var l = S.dane.domownicy; for (var i = 0; i < l.length; i++) if (l[i].id === id) return l[i]; return null; }
+  function imionaDla(w) { return w.dla.map(function (i) { var o = osoba(i); return o ? o.imie : '?'; }).join(', '); }
+  function strefa(id) { var l = S.dane.strefy; for (var i = 0; i < l.length; i++) if (l[i].id === id) return l[i]; return null; }
+  function worek(id) { var l = S.dane.worki; for (var i = 0; i < l.length; i++) if (l[i].id === id) return l[i]; return null; }
+  function normId(x) { x = String(x || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); return /^\d+$/.test(x) ? ('000' + x).slice(-Math.max(3, x.length)) : x; }
+  function foto(id, rozm) { return 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w' + rozm; }
+  function bazaUrl() { return location.href.split('#')[0].split('?')[0]; }
+  function linkWorka(id) { return bazaUrl() + '#/w/' + id; }
+  function komunikat(t, blad) { $('komunikat').innerHTML = t ? '<div class="msg' + (blad ? ' err' : '') + '" role="status">' + e(t) + '</div>' : ''; if (t) setTimeout(function () { if ($('komunikat').textContent === t) $('komunikat').innerHTML = ''; }, 6000); }
+
+  /* ---------- API ---------- */
+  function api(fn, args) {
+    if (!API_URL) return Promise.reject(new Error('Aplikacja nie ma jeszcze adresu arkusza (linia API_URL w index.html).'));
+    return fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ k: S.k, kto: S.kto, fn: fn, args: args || [] }) })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j.ok) { var er = new Error(j.error); if (/^SESJA/.test(j.error)) { er.sesja = true; er.message = j.error.replace(/^SESJA:\s*/, ''); } throw er; }
+        return j.result;
+      });
+  }
+  function wczytaj() {
+    return api('start').then(function (d) {
+      S.dane = d; S.offline = false;
+      zapamietaj('strych.dane', JSON.stringify({ t: Date.now(), d: d }));
+      if (!S.kto || !osoba(S.kto)) { S.kto = null; zapamietaj('strych.kto', null); }
+      return d;
+    }).catch(function (err) {
+      if (err.sesja) throw err;
+      var c = null; try { c = JSON.parse(odczytaj('strych.dane')); } catch (x) {}
+      if (c && c.d) { S.dane = c.d; S.offline = true; S.offlineOd = c.t; return c.d; }
+      throw err;
+    });
+  }
+
+  /* ---------- wiek, rozmiary, ocena worka ---------- */
+  function wspolna() { var l = S.dane.domownicy; for (var i = 0; i < l.length; i++) if (l[i].rola === 'wspolne') return l[i]; return null; }
+  function wiek(o) { return o && o.rokUr ? +dzis().slice(0, 4) - (+o.rokUr) : null; }
+  function latTxt(n) { return n === 1 ? 'rok' : (n % 10 >= 2 && n % 10 <= 4 && (n < 12 || n > 14)) ? 'lata' : 'lat'; }
+  function typowy(wk) { var r = null; TABELA.forEach(function (x) { if (x[0] <= wk) r = x; }); return wk >= 16 ? null : r; }
+  function numr(x) { var n = parseFloat(String(x).replace(',', '.')); return isNaN(n) ? null : n; }
+  function rozmiarTxt(w) {
+    if (!w.rozmiarOd) return w.rozmiar || '';
+    var t = w.rozmiarOd === w.rozmiarDo ? w.rozmiarOd : w.rozmiarOd + '–' + w.rozmiarDo;
+    return w.rodzaj === 'Obuwie' ? 'buty ' + t : t;
+  }
+  function sezonyAkt() {      // bieżący sezon oraz następny, jeśli zaczyna się w ciągu 3 tygodni
+    var t = dzis(), m = +t.slice(5, 7), akt = m >= 3 && m <= 5 ? 'Wiosna' : m >= 6 && m <= 8 ? 'Lato' : m >= 9 && m <= 11 ? 'Jesień' : 'Zima';
+    var nast = { 'Wiosna': 'Lato', 'Lato': 'Jesień', 'Jesień': 'Zima', 'Zima': 'Wiosna' }[akt], r = [akt];
+    if (nastepna(SEZ_START[nast]) <= plusDni(t, 21)) r.push(nast);
+    return r;
+  }
+  function dataSezonowa(tagi) {   // przypomnienie na 2 tygodnie przed pierwszym sezonem, w którym worek będzie potrzebny
+    var najl = null;
+    SEZ4.forEach(function (n) {
+      if (tagi.indexOf(n) < 0) return;
+      var d = plusDni(nastepna(SEZ_START[n]), -14);
+      if (d <= dzis()) d = plusDni(nastepna(SEZ_START[n]) , 351);
+      if (!najl || d < najl.d) najl = { d: d, nazwa: n };
+    });
+    return najl;
+  }
+  function porownaj(rodzaj, od, dow, cur, os) {
+    var buty = rodzaj === 'Obuwie', nOd = numr(od), nDo = numr(dow), nC = numr(cur);
+    if (nOd !== null && nDo !== null && nC !== null) {
+      if (nDo < nC) return { t: 'zamale' };
+      if (nOd <= nC + (buty ? 1 : 6)) return { t: 'pasuje' };
+      var lat = buty ? (nOd - nC) / 1.4 : (UBR_WIEK[od] !== undefined && UBR_WIEK[String(cur)] !== undefined ? UBR_WIEK[od] - UBR_WIEK[String(cur)] : null), wk = wiek(os);
+      if (lat === null || wk === null || wk >= 16) return null;
+      return { t: 'przyszlosc', lat: lat, rok: +dzis().slice(0, 4) + Math.round(lat) };
+    }
+    if (!buty) {
+      var a = UBR.indexOf(od), b = UBR.indexOf(dow), c = UBR.indexOf(String(cur));
+      if (a >= 20 && b >= 20 && c >= 20) return (c >= Math.min(a, b) && c <= Math.max(a, b)) ? { t: 'pasuje' } : null;
+    }
+    return null;
+  }
+  var RANGA = { pasuje: 3, przyszlosc: 2, zamale: 1 };
+  function dopasowanie(w) {
+    if (w.status !== 'strych' || w.rodzaj === 'Dom' || !w.rozmiarOd) return null;
+    var cele = w.czekaNa ? [w.czekaNa] : w.dla, naj = null;
+    cele.forEach(function (id) {
+      var o = osoba(id); if (!o) return;
+      var cur = w.rodzaj === 'Obuwie' ? o.rozmiarButy : o.rozmiarUbr; if (!cur) return;
+      var r = porownaj(w.rodzaj, w.rozmiarOd, w.rozmiarDo || w.rozmiarOd, cur, o); if (!r) return;
+      r.nazwa = (cele.length > 1 || w.czekaNa) ? o.imie : '';
+      if (!naj || RANGA[r.t] > RANGA[naj.t]) naj = r;
+    });
+    return naj;
+  }
+  var SEZ_OKNA = { 'Wiosna': ['03-01', '05-31'], 'Lato': ['06-01', '08-31'], 'Jesień': ['09-01', '11-30'], 'Zima': ['12-01', '02-end'] };
+  function przegapione(w) {     // sezony z tagów, które w całości minęły od ostatniego ruchu: worek nie został podjęty
+    var ost = w.przejrzano || w.wstawiono, t = dzis(), wyn = [];
+    if (!ost || w.status !== 'strych') return wyn;
+    SEZ4.forEach(function (n) {
+      if (w.tagi.indexOf(n) < 0) return;
+      for (var y = +t.slice(0, 4); y >= +ost.slice(0, 4) - 1; y--) {
+        var a = y + '-' + SEZ_OKNA[n][0], ry = n === 'Zima' ? y + 1 : y;
+        var b = SEZ_OKNA[n][1] === '02-end' ? ry + '-02-' + new Date(ry, 2, 0).getDate() : ry + '-' + SEZ_OKNA[n][1];
+        if (a >= ost && b < t) { wyn.push(n + ' ' + (n === 'Zima' ? y + '/' + String(ry).slice(2) : y)); return; }
+      }
+    });
+    return wyn;
+  }
+  function ocena(w) {
+    var o = { przeglad: false, wkrotce: false, zalega: false, dni: 0, rozm: null, przegapione: [] };
+    if (w.status !== 'strych') return o;
+    var d = dzis(), ust = S.dane.ust;
+    if (w.przegladDo) { if (w.przegladDo <= d) o.przeglad = true; else if (w.przegladDo <= plusDni(d, ust.PRZEGLAD_DNI)) o.wkrotce = true; }
+    var ost = w.przejrzano || w.wstawiono;
+    if (ost) { if (ost < plusMies(d, -ust.ZALEGA_MIES)) o.zalega = true; o.dni = Math.round((dt(d) - dt(ost)) / 864e5); }
+    o.rozm = dopasowanie(w); o.przegapione = przegapione(w);
+    return o;
+  }
+  function wymagaUwagi(w) { var o = ocena(w); return o.przeglad || o.zalega || o.przegapione.length > 0 || !!(o.rozm && (o.rozm.t === 'pasuje' || o.rozm.t === 'zamale')); }
+  function pillsWorka(w) {
+    var o = ocena(w), p = '';
+    if (w.status !== 'strych') return '<span class="pill cichy">Zdjęty ' + pl(w.zdjeto) + '</span>';
+    if (o.przeglad) p += '<span class="pill blad">Do sprawdzenia</span>';
+    else if (o.wkrotce) p += '<span class="pill toku">Wkrótce: ' + pl(w.przegladDo) + '</span>';
+    if (o.przegapione.length) p += '<span class="pill blad">Minął sezon: ' + e(o.przegapione.join(', ')) + '</span>';
+    if (o.zalega) p += '<span class="pill uwaga">Leży ' + Math.round(o.dni / 30) + ' mies.</span>';
+    var r = o.rozm;
+    if (r) { var pre = r.nazwa ? e(r.nazwa) + ': ' : '';
+      p += r.t === 'pasuje' ? '<span class="pill toku">' + pre + 'pasuje teraz</span>' : r.t === 'zamale' ? '<span class="pill uwaga">' + pre + 'za małe</span>' : '<span class="pill ok">' + pre + 'pasuje od ok. ' + r.rok + '</span>'; }
+    var sz = SEZ4.filter(function (n) { return w.tagi.indexOf(n) >= 0; });
+    if (sz.length) p += '<span class="pill ok">' + e(sz.join(' · ')) + '</span>';
+    w.tagi.forEach(function (t) { if (SEZ4.indexOf(t) >= 0) return; p += '<span class="pill ' + (STATUSY.indexOf(t) >= 0 ? 'ciemny' : 'ok') + '">' + e(t) + '</span>'; });
+    if (w.czekaNa) { var c = osoba(w.czekaNa); p += '<span class="pill toku">Czeka na: ' + e(c ? c.imie : '?') + '</span>'; }
+    return p;
+  }
+  function miejsceTekst(w) {
+    var z = strefa(w.strefa), t = z ? z.nazwa : '';
+    if (w.polka) t += (t ? ', ' : '') + (w.polka === 'Podłoga' ? 'podłoga' : 'półka ' + w.polka);
+    return t;
+  }
+
+  /* ---------- inteligentne wyszukiwanie ---------- */
+  var STOP = ['i', 'w', 'na', 'do', 'po', 'dla', 'od', 'z', 'ze', 'szukam', 'gdzie', 'mam', 'moje', 'moja', 'moj', 'czy', 'jest', 'sa', 'nasze'];
+  var KAT = [
+    { p: ['kozak'], r: 'Obuwie', s: ['Jesień', 'Zima'] }, { p: ['snieg'], r: 'Obuwie', s: ['Zima'] },
+    { p: ['botk', 'botek', 'botko'], r: 'Obuwie', s: ['Wiosna', 'Jesień', 'Zima'] }, { p: ['kalos', 'gumiak', 'gumow'], r: 'Obuwie', s: ['Wiosna', 'Jesień'] },
+    { p: ['sandal', 'klapk', 'japon', 'baletk'], r: 'Obuwie', s: ['Lato', 'Wiosna'] }, { p: ['tramp', 'adida', 'sneak', 'polbu', 'mokas'], r: 'Obuwie', s: ['Wiosna', 'Lato', 'Jesień'] },
+    { x: ['buty', 'butow', 'butem', 'obuwie', 'obuwia', 'but'], r: 'Obuwie', s: [] },
+    { p: ['kurtk', 'kurtc'], r: 'Odzież', s: ['Wiosna', 'Jesień', 'Zima'] }, { p: ['puchow', 'kombinez'], r: 'Odzież', s: ['Zima'] },
+    { p: ['wiatrow', 'przeciwdesz', 'softsh'], r: 'Odzież', s: ['Wiosna', 'Jesień'] }, { p: ['plasz'], r: 'Odzież', s: ['Wiosna', 'Jesień', 'Zima'] },
+    { p: ['swet', 'bluz', 'polar', 'golf', 'kardig'], r: 'Odzież', s: ['Wiosna', 'Jesień', 'Zima'] }, { p: ['czapk', 'szalik', 'rekaw', 'kominiar'], r: 'Odzież', s: ['Zima', 'Jesień'] },
+    { p: ['daszk', 'kapelusz', 'okular'], r: null, s: ['Lato'] },
+    { p: ['szort', 'spodenk', 'koszulk', 'tshirt', 'podkosz', 'bezrekaw'], r: 'Odzież', s: ['Lato'] }, { p: ['sukien', 'spodnic', 'tunik'], r: 'Odzież', s: ['Wiosna', 'Lato'] },
+    { p: ['kapiel', 'bikini', 'plywa', 'plaz'], r: 'Odzież', s: ['Lato'] },
+    { p: ['poscie', 'pocielk', 'koldr', 'przescier', 'poduszk', 'recznik', 'firan', 'zaslon', 'narzut', 'obrus', 'material', 'tkanin'], r: 'Dom', s: [] },
+    { x: ['koc', 'koce', 'kocy', 'kocow'], r: 'Dom', s: ['Jesień', 'Zima'] },
+    { p: ['zim'], r: null, s: ['Zima'] }, { p: ['letn', 'lato', 'latem'], r: null, s: ['Lato'] }, { p: ['jesie'], r: null, s: ['Jesień'] }, { p: ['wiosn', 'wiosen'], r: null, s: ['Wiosna'] }
+  ];
+  function norm(x) { return String(x || '').toLowerCase().replace(/ł/g, 'l').normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+  function slowa(x) { return norm(x).split(/[^a-z0-9]+/).filter(Boolean); }
+  function rdzen(x) { return x.length > 5 ? x.slice(0, 5) : x; }
+  function trafiaKat(t, en) { return (en.p && en.p.some(function (pr) { return t.indexOf(pr) === 0; })) || (en.x && en.x.indexOf(t) >= 0); }
+  function czyImie(t, o) { var n = norm(o.imie), pr = n.slice(0, Math.max(3, n.length - 2)); return t.length >= 3 && t.indexOf(pr) === 0 && t.length <= n.length + 3; }
+  function rozmiarWZakresie(w, val) {     // val: "Odzież:92" albo "Obuwie:37"
+    var c = val.split(':'), x = c[1];
+    if (w.rodzaj !== c[0] || !w.rozmiarOd) return false;
+    var a = numr(w.rozmiarOd), b = numr(w.rozmiarDo || w.rozmiarOd), n = numr(x);
+    if (a !== null && b !== null && n !== null) return n >= Math.min(a, b) && n <= Math.max(a, b);
+    var ia = UBR.indexOf(w.rozmiarOd), ib = UBR.indexOf(w.rozmiarDo || w.rozmiarOd), ix = UBR.indexOf(x);
+    return ia >= 0 && ix >= Math.min(ia, ib) && ix <= Math.max(ia, ib);
+  }
+  function szukajSmart(q, lista) {
+    var tokeny = slowa(q).filter(function (t) { return STOP.indexOf(t) < 0; }), osoby = [], tresc = [], rod = {}, sez = {}, info = [];
+    tokeny.forEach(function (t) {
+      var os = S.dane.domownicy.filter(function (o) { return o.rola !== 'wspolne' && czyImie(t, o); });
+      if (os.length) { os.forEach(function (o) { if (osoby.indexOf(o) < 0) osoby.push(o); }); return; }
+      KAT.forEach(function (en) { if (trafiaKat(t, en)) { if (en.r) rod[en.r] = 1; (en.s || []).forEach(function (x) { sez[x] = 1; }); } });
+      tresc.push(t);
+    });
+    if (osoby.length) info.push('właściciel: ' + osoby.map(function (o) { return o.imie; }).join(', '));
+    if (Object.keys(rod).length) info.push(Object.keys(rod).map(function (r) { return r === 'Obuwie' ? 'obuwie' : r === 'Dom' ? 'tekstylia domowe' : 'ubrania'; }).join(', '));
+    if (Object.keys(sez).length) info.push('sezon: ' + Object.keys(sez).join(' / '));
+    var wyn = [];
+    lista.forEach(function (w) {
+      if (w.status !== 'strych') return;
+      var sc = 0, pow = [], pewne = false, z = strefa(w.strefa);
+      function dod(t) { if (pow.indexOf(t) < 0) pow.push(t); }
+      tresc.forEach(function (t) {
+        var rt = rdzen(t);
+        if (/^\d+$/.test(t) && w.id === normId(t)) { sc += 100; dod('numer worka'); return; }
+        var traf = w.rzeczy.filter(function (it) { return slowa(it).some(function (x) { return rdzen(x) === rt; }); });
+        if (traf.length) { sc += 40; pewne = true; dod('zapisane w worku: ' + traf.join(', ')); return; }
+        if (slowa(w.opis).some(function (x) { return rdzen(x) === rt; })) { sc += 15; dod('w opisie: „' + t + '”'); return; }
+        if (/^\d+$/.test(t) && (rozmiarWZakresie(w, 'Odzież:' + t) || rozmiarWZakresie(w, 'Obuwie:' + t))) { sc += 20; dod('rozmiar ' + t); return; }
+        if (w.tagi.some(function (g) { return rdzen(norm(g)) === rt; })) { sc += 15; dod('tag ' + t); return; }
+        if (z && slowa(z.nazwa).some(function (x) { return rdzen(x) === rt; })) { sc += 8; dod('strefa ' + z.nazwa); }
+      });
+      var wlasc = !osoby.length;
+      if (osoby.length) {
+        var wl = osoby.filter(function (o) { return w.dla.indexOf(o.id) >= 0; });
+        if (wl.length) { wlasc = true; sc += 25; dod('dla: ' + wl.map(function (o) { return o.imie; }).join(', ')); }
+        else if (osoby.some(function (o) { return w.czekaNa === o.id; })) { wlasc = true; sc += 10; dod('czeka na: ' + osoba(w.czekaNa).imie); }
+        else sc -= 30;
+      }
+      if (Object.keys(rod).length) {
+        if (rod[w.rodzaj]) { sc += 20; dod(w.rodzaj === 'Obuwie' ? 'obuwie' : w.rodzaj === 'Dom' ? 'tekstylia domowe' : 'ubrania'); } else sc -= 20;
+      }
+      if (Object.keys(sez).length) {
+        var ov = w.tagi.filter(function (g) { return sez[g]; });
+        if (ov.length) { sc += 15; dod('sezon: ' + ov.join(' / ')); }
+        else if (w.tagi.indexOf('Cały rok') >= 0) sc += 5;
+        else if (w.tagi.some(function (g) { return SEZ4.indexOf(g) >= 0; })) sc -= 10;
+      }
+      if (osoby.length && wlasc && w.rodzaj !== 'Dom') { var dp = dopasowanie(w); if (dp && dp.t === 'pasuje') { sc += 10; dod('rozmiar pasuje teraz'); } }
+      if (sc > 0 && pow.length && (wlasc || pewne)) wyn.push({ w: w, sc: sc, pow: pow, pewne: pewne, wlasc: wlasc });
+    });
+    wyn.sort(function (a, b) { return b.sc - a.sc || b.w.zmieniono.localeCompare(a.w.zmieniono); });
+    return { wyniki: wyn, info: info, rzecz: tresc.some(function (t) { return !/^\d+$/.test(t); }) };
+  }
+
+  /* ---------- nawigacja ---------- */
+  var RODZIC = { wyniki: 'szukam', roz: 'wiecej', etykiety: 'wiecej', ust: 'wiecej' };
+  function pokazEkran(n) {
+    S.ekran = n;
+    Array.prototype.forEach.call(document.querySelectorAll('.ekran'), function (x) { x.classList.toggle('on', x.id === 'e-' + n); });
+    var start = n === 'home' || n === 'login';
+    $('wstecz').classList.toggle('hidden', start); $('marka').classList.toggle('hidden', !start);
+    if (n === 'home') renderHome(); if (n === 'szukam') renderSzukam(); if (n === 'wyniki') renderWyniki(); if (n === 'strych') renderStrych();
+    if (n === 'przyp') renderPrzyp(); if (n === 'roz') renderRoz(); if (n === 'etykiety') renderEtykiety(); if (n === 'ust') renderUst();
+    window.scrollTo(0, 0);
+  }
+  function renderWszystko() {
+    var o = osoba(S.kto);
+    $('kto').innerHTML = o ? e(o.imie) + '<small>zmień</small>' : '';
+    pokazEkran(S.ekran === 'login' ? 'home' : S.ekran);
+    if (S.offline) komunikat('Brak połączenia. Pokazuję dane z ' + new Date(S.offlineOd).toLocaleString('pl-PL') + '. Zmiany wymagają internetu.', true);
+  }
+
+  /* ---------- garderoba (lista) ---------- */
+  function chip(attrs, tekst, wl, kolor) {
+    return '<button class="chip" type="button" ' + attrs + ' aria-pressed="' + (wl ? 'true' : 'false') + '">' + (kolor ? '<span class="kropka" style="background:' + kolor + ';margin:0"></span>' : '') + e(tekst) + '</button>';
+  }
+  function rozmiaryStare() {      // dzieci, którym od 10 miesięcy nikt nie sprawdził rozmiarów
+    var gr = plusMies(dzis(), -10);
+    return S.dane.domownicy.filter(function (o) { var w = wiek(o); return o.rola !== 'wspolne' && w !== null && w < 18 && (!o.rozmiarData || o.rozmiarData < gr); });
+  }
+  function kartaWorka(w, wyn, nr) {
+    return '<button class="worek' + (w.status !== 'strych' ? ' zdjety' : '') + '" type="button" data-id="' + e(w.id) + '"><div class="foto" style="background-image:url(\'' + foto(w.zdjecia[0], 240) + '\')"></div><div class="tresc"><div class="nr">' + (nr ? '<span class="ranga">' + nr + '</span>' : '') + '#' + e(w.id) + (w.rodzaj !== 'Odzież' ? ' · ' + e(w.rodzaj) : '') + (wyn && wyn.pow.length ? (wyn.pewne ? (wyn.wlasc ? ' · zapisane w worku' : ' · zapisane u innej osoby') : ' · prawdopodobne') : '') + '</div><div class="dla">' + e(imionaDla(w)) + '</div><div class="meta">' + e([rozmiarTxt(w), w.pojemnik, miejsceTekst(w) || 'miejsce nieustawione'].filter(Boolean).join(' · ')) + '</div>' + (wyn && wyn.pow.length ? '<div class="powod">' + e(wyn.pow.join(' · ')) + '</div>' : '') + '<div class="pills">' + pillsWorka(w) + '</div></div></button>';
+  }
+  function kartaRzeczy(w) {
+    var rz = w.rzeczy.slice(0, 5).join(', ') + (w.rzeczy.length > 5 ? ' i ' + (w.rzeczy.length - 5) + ' więcej' : '');
+    return '<button class="worek" type="button" data-id="' + e(w.id) + '"><div class="foto" style="background-image:url(\'' + foto(w.zdjecia[0], 240) + '\')"></div><div class="tresc"><div class="nr">#' + e(w.id) + (w.pojemnik ? ' · pudełko ' + e(w.pojemnik.toLowerCase()) : '') + '</div><div class="dla">' + e(imionaDla(w)) + '</div><div class="meta">' + e([rodzajA5(w), rozmiarTxt(w), miejsceTekst(w)].filter(Boolean).join(' · ')) + '</div>' + (rz ? '<div class="powod">Rzeczy: ' + e(rz) + '</div>' : (w.opis ? '<div class="powod">' + e(w.opis) + '</div>' : '')) + '</div></button>';
+  }
+  function opisKrotki(w) {
+    return [imionaDla(w), rodzajA5(w), rozmiarTxt(w), w.pojemnik ? 'pudełko ' + w.pojemnik.toLowerCase() : ''].filter(Boolean).join(' · ');
+  }
+  function opcjeRozmiarow(wybrany) {
+    var m = {};
+    S.dane.worki.forEach(function (w) { if (w.status !== 'strych' || w.rodzaj === 'Dom' || !w.rozmiarOd) return; m[w.rodzaj + ':' + w.rozmiarOd] = 1; m[w.rodzaj + ':' + (w.rozmiarDo || w.rozmiarOd)] = 1; });
+    var k = Object.keys(m).sort(function (a, b) {
+      var x = a.split(':'), y = b.split(':');
+      if (x[0] !== y[0]) return x[0] === 'Odzież' ? -1 : 1;
+      return x[0] === 'Obuwie' ? numr(x[1]) - numr(y[1]) : UBR.indexOf(x[1]) - UBR.indexOf(y[1]);
+    });
+    return '<option value="">Dowolny rozmiar</option>' + k.map(function (v) { var c = v.split(':'); return '<option value="' + e(v) + '"' + (wybrany === v ? ' selected' : '') + '>' + (c[0] === 'Obuwie' ? 'buty ' : 'ubrania ') + e(c[1]) + '</option>'; }).join('');
+  }
+
+  /* ---------- ekran startowy ---------- */
+  function przypomnieniaDane() {
+    var gr = { przegapione: [], przeglad: [], pasuje: [], zamale: [], zalega: [], wkrotce: [] };
+    S.dane.worki.forEach(function (w) {
+      if (w.status !== 'strych') return;
+      var o = ocena(w), r = o.rozm;
+      if (o.przegapione.length) gr.przegapione.push(w);
+      else if (o.przeglad) gr.przeglad.push(w);
+      else if (r && r.t === 'pasuje') gr.pasuje.push(w);
+      else if (r && r.t === 'zamale') gr.zamale.push(w);
+      else if (o.zalega) gr.zalega.push(w);
+      else if (o.wkrotce) gr.wkrotce.push(w);
+    });
+    return gr;
+  }
+  function renderHome() {
+    if (!S.dane) return;
+    var gr = przypomnieniaDane(), n = gr.przegapione.length + gr.przeglad.length + gr.pasuje.length + gr.zamale.length + gr.zalega.length + (rozmiaryStare().length ? 1 : 0);
+    $('przypLicz').classList.toggle('hidden', !n); $('przypLicz').textContent = n;
+    $('kafelPrzyp').classList.toggle('alert', n > 0);
+  }
+
+  /* ---------- Szukam: wybór, czego szukasz ---------- */
+  function renderSzukam() {
+    if (!S.dane) return;
+    var d = S.dane, z = S.sz, h = chip('data-szos=""', 'Wszyscy', !z.osoba).replace('class="chip"', 'class="chip mini"');
+    d.domownicy.forEach(function (o) { h += chip('data-szos="' + e(o.id) + '"', (o.rola === 'wspolne' ? 'Wspólne' : o.imie), z.osoba === o.id, o.kolor).replace('class="chip"', 'class="chip mini"'); });
+    $('szOsoby').innerHTML = h;
+    $('szRodzaj').innerHTML = [['', 'Wszystko'], ['Odzież', 'Ubrania'], ['Obuwie', 'Buty'], ['Dom', 'Dom']].map(function (r) { return chip('data-szrod="' + r[0] + '"', r[1], z.rodzaj === r[0]).replace('class="chip"', 'class="chip mini"'); }).join('');
+    $('szSezon').innerHTML = chip('data-szsez=""', 'Dowolny', !z.sezon).replace('class="chip"', 'class="chip mini"') + SEZ4.map(function (n) { return chip('data-szsez="' + n + '"', n, z.sezon === n).replace('class="chip"', 'class="chip mini"'); }).join('');
+    $('szQ').value = z.q;
+  }
+  function listaSzukam() {
+    var z = S.sz;
+    return S.dane.worki.filter(function (w) {
+      if (!z.zdjete && w.status !== 'strych') return false;
+      if (z.osoba && w.dla.indexOf(z.osoba) < 0 && w.czekaNa !== z.osoba) return false;
+      if (z.rodzaj && w.rodzaj !== z.rodzaj) return false;
+      if (z.sezon && w.tagi.indexOf(z.sezon) < 0 && w.tagi.indexOf('Cały rok') < 0) return false;
+      if (z.rozmiar && !rozmiarWZakresie(w, z.rozmiar)) return false;
+      return true;
+    });
+  }
+  function podsumowanieWyboru() {
+    var z = S.sz, t = [];
+    if (z.osoba) t.push('dla: ' + osoba(z.osoba).imie);
+    if (z.rodzaj) t.push(z.rodzaj === 'Odzież' ? 'ubrania' : z.rodzaj === 'Obuwie' ? 'buty' : 'dom');
+    if (z.sezon) t.push('sezon: ' + z.sezon);
+    if (z.rozmiar) { var c = z.rozmiar.split(':'); t.push((c[0] === 'Obuwie' ? 'buty ' : 'rozmiar ') + c[1]); }
+    if (z.q.trim()) t.push('„' + z.q.trim() + '”');
+    return t.length ? t.join(' · ') : 'wszystko';
+  }
+  function propMapy() { var u = S.dane.ust; return (u.RZUT_ID && u.RZUT_PROP > 0) ? Math.max(.3, Math.min(3, u.RZUT_PROP)) : Math.max(.55, Math.min(1.5, u.PLAN_DL / u.PLAN_SZER)); }
+  function mapaMini(o, vh, extra) { return '<div class="mapa-mini" style="width:min(100%,' + (vh / propMapy()).toFixed(1) + 'dvh)' + (extra || '') + '">' + mapa(o) + '</div>'; }
+  function wierszWyniku(x, i) {
+    var w = x.w;
+    return '<button class="wiersz" type="button" data-otworz="' + e(w.id) + '"><span class="ranga">' + (i + 1) + '</span><span class="wiersz-t"><b>' + e(miejsceTekst(w) || 'miejsce nieustawione') + '</b><small>' + e(opisKrotki(w)) + '</small></span><span class="foto-s" style="background-image:url(\'' + foto(w.zdjecia[0], 160) + '\')"></span></button>';
+  }
+  function kartaWynik(x) {
+    var w = x.w, z = strefa(w.strefa);
+    return '<div class="wynik1" style="flex:1;min-width:0;margin:0;padding:10px"><div class="miejsce" style="font-size:21px"><span class="ranga" style="width:30px;height:30px;line-height:30px;font-size:15px;margin:0;flex:0 0 30px">1</span><span>' + e(miejsceTekst(w) || 'miejsce nieustawione') + '</span></div><div class="podtytul" style="font-size:15px;margin:4px 0 6px">' + e(opisKrotki(w)) + '</div>' +
+      '<div class="fotki" style="margin:0 0 8px;gap:6px"><figure><img src="' + foto(w.zdjecia[0], 400) + '" alt="Zawartość" loading="lazy" style="height:15vh;height:15dvh;aspect-ratio:auto;object-fit:cover"></figure>' + (z && z.zdjecie ? '<figure><img src="' + foto(z.zdjecie, 400) + '" alt="Miejsce" loading="lazy" style="height:15vh;height:15dvh;aspect-ratio:auto;object-fit:cover"></figure>' : '') + '</div>' +
+      '<button class="btn" data-otworz="' + e(w.id) + '" type="button" style="min-height:50px;font-size:17px">Otwórz</button></div>';
+  }
+  function renderWyniki() {
+    if (!S.dane) return;
+    var lista = listaSzukam(), q = S.sz.q.trim(), wyn, info = [];
+    if (q) { var sm = szukajSmart(q, lista); wyn = sm.wyniki; info = sm.info; }
+    else wyn = lista.map(function (w) { return { w: w, sc: 0, pow: [], pewne: false, wlasc: true }; }).sort(function (a, b) {
+      var pa = wymagaUwagi(a.w) ? 0 : 1, pb = wymagaUwagi(b.w) ? 0 : 1; return pa - pb || b.w.zmieniono.localeCompare(a.w.zmieniono); });
+    $('wynikiOpis').innerHTML = '<p class="wyniki-info" style="margin:0 2px 8px">' + e(podsumowanieWyboru()) + '</p>';
+    if (!wyn.length) { $('wynikiBox').innerHTML = '<div class="pusto">Nic nie znalazłem.</div><button class="btn primary" data-idz="szukam" type="button">Zmień wybór</button>'; return; }
+    var top = wyn.slice(0, 3), reszta = wyn.slice(3, 20), nrMap = {}, sels = [], h = '';
+    top.forEach(function (x, i) { if (x.w.strefa && !nrMap[x.w.strefa]) { nrMap[x.w.strefa] = i + 1; sels.push(x.w.strefa); } });
+    h += '<div class="dwie" style="align-items:flex-start;margin:0 0 10px">' + (sels.length ? mapaMini({ sels: sels, nr: nrMap, id: 'mapaWyniki' }, 36, ';flex:0 0 42%;margin:0') : '') + kartaWynik(top[0]) + '</div>' + top.slice(1).map(function (x, i) { return wierszWyniku(x, i + 1); }).join('');
+    if (reszta.length) h += S.wiecejWyn ? reszta.map(function (x, i) { return wierszWyniku(x, i + 3); }).join('') : '<button class="btn mala" id="wiecejWyn" type="button">Pokaż więcej (' + reszta.length + ')</button>';
+    $('wynikiBox').innerHTML = h;
+  }
+
+  /* ---------- Przypomnienia ---------- */
+  function powodyTxt(w) {
+    var o = ocena(w), t = [];
+    if (o.przegapione.length) t.push('Minął sezon: ' + o.przegapione.join(', ') + '.');
+    if (o.przeglad) t.push('Termin minął ' + pl(w.przegladDo) + '.');
+    if (o.rozm && o.rozm.t === 'pasuje') t.push((o.rozm.nazwa ? o.rozm.nazwa + ': ' : '') + 'rozmiar już pasuje.');
+    if (o.rozm && o.rozm.t === 'zamale') t.push((o.rozm.nazwa ? o.rozm.nazwa + ': ' : '') + 'za małe, do oddania?');
+    if (o.zalega) t.push('Leży od ' + pl(w.przejrzano || w.wstawiono) + '.');
+    if (!t.length && o.wkrotce) t.push('Termin ' + pl(w.przegladDo) + '.');
+    return t;
+  }
+  function kartaPrzyp(w) {
+    return '<div class="przyp"><button class="wiersz" type="button" data-otworz="' + e(w.id) + '"><span class="foto-s" style="background-image:url(\'' + foto(w.zdjecia[0], 160) + '\')"></span><span class="wiersz-t"><b>#' + e(w.id) + ' ' + e(imionaDla(w)) + '</b><small>' + e(miejsceTekst(w) || 'miejsce nieustawione') + '</small><small class="pow">' + powodyTxt(w).map(e).join(' ') + '</small></span></button>' +
+      '<div class="przyp-akcje"><button class="btn" type="button" data-szybka="przejrzane" data-id="' + e(w.id) + '">Sprawdziłem</button><button class="btn dark" type="button" data-szybka="zdejmij" data-id="' + e(w.id) + '">Zabrałem</button></div></div>';
+  }
+  function renderPrzyp() {
+    if (!S.dane) return;
+    var gr = przypomnieniaDane(), stare = rozmiaryStare(), h = '', n = 0;
+    var def = [['przegapione', 'Minął sezon'], ['przeglad', 'Czas sprawdzić'], ['pasuje', 'Pasuje rozmiar'], ['zamale', 'Za małe'], ['zalega', 'Leży za długo'], ['wkrotce', 'Wkrótce termin']];
+    if (stare.length) { n++; h += '<button class="baner info" data-idz="roz" type="button"><span><b>Sprawdź rozmiary dzieci</b></span><b>›</b></button>'; }
+    def.forEach(function (g) {
+      var l = gr[g[0]]; if (!l.length) return; n += l.length;
+      h += '<h3 class="grupa-t" style="margin:14px 2px 8px;font-size:21px">' + e(g[1]) + ' (' + l.length + ')</h3>' + l.map(kartaPrzyp).join('');
+    });
+    $('przypBox').innerHTML = n ? h : '<div class="ok-duze">Wszystko w porządku</div>';
+  }
+
+  /* ---------- rozmiary ---------- */
+  function opcjeSel(lista, wybrany) {
+    return '<option value="">—</option>' + lista.map(function (x) { return '<option value="' + e(x) + '"' + (String(wybrany) === x ? ' selected' : '') + '>' + e(x) + '</option>'; }).join('');
+  }
+  function renderRoz() {
+    if (!S.dane) return;
+    var d = S.dane, gr = plusMies(dzis(), -10), h = '<div class="roz-gl"><span></span><span>Ubrania</span><span>Buty</span></div>';
+    var lista = d.domownicy.filter(function (o) { var w = wiek(o); return o.rola !== 'wspolne' && (S.pokazDoroslych || (w !== null && w < 18)); });
+    lista.forEach(function (o) {
+      var wk = wiek(o), typ = wk !== null ? typowy(wk) : null, stary = wk !== null && wk < 18 && (!o.rozmiarData || o.rozmiarData < gr);
+      h += '<div class="roz-w"><span><b>' + e(o.imie) + '</b><small' + (stary ? ' style="color:var(--pom2)"' : '') + '>' + (wk !== null ? wk + ' ' + latTxt(wk) : 'dorosły') + (typ ? ' · typ. ' + typ[2] : '') + '</small></span>' +
+        '<select data-roz="' + e(o.id) + '" data-r="ubr" aria-label="Ubrania">' + opcjeSel(UBR, o.rozmiarUbr) + '</select><select data-roz="' + e(o.id) + '" data-r="buty" aria-label="Buty">' + opcjeSel(BUTY, o.rozmiarButy) + '</select></div>';
+    });
+    h += '<div class="przy-dole stack"><button class="btn primary" id="rozZapisz" type="button">Zapisz</button><button class="btn mala" id="rozDorosli" type="button">' + (S.pokazDoroslych ? 'Tylko dzieci' : 'Pokaż dorosłych') + '</button></div>';
+    $('rozLista').innerHTML = h;
+  }
+  function zapiszRozmiary() {
+    var lista = S.dane.domownicy.map(function (o) { return JSON.parse(JSON.stringify(o)); });
+    lista.forEach(function (o) {
+      var u = document.querySelector('[data-roz="' + o.id + '"][data-r="ubr"]'), b = document.querySelector('[data-roz="' + o.id + '"][data-r="buty"]');
+      if (u) o.rozmiarUbr = u.value; if (b) o.rozmiarButy = b.value;
+    });
+    return api('zapiszDomownikow', [lista]).then(function (l) {
+      S.dane.domownicy = l;
+      var p = 0, z = 0; S.dane.worki.forEach(function (w) { var r = ocena(w).rozm; if (r && r.t === 'pasuje') p++; if (r && r.t === 'zamale') z++; });
+      komunikat('Zapisano. Pasuje teraz: ' + p + ', za małe: ' + z + '.');
+      renderRoz();
+    }).catch(function (er) { komunikat(er.message, true); });
+  }
+
+  /* ---------- mapa ---------- */
+  function mapa(o) {
+    var d = S.dane, ust = d.ust, rzut = ust.RZUT_ID && ust.RZUT_PROP > 0;
+    var prop = (rzut ? Math.max(0.3, Math.min(3, ust.RZUT_PROP)) : Math.max(0.55, Math.min(1.5, ust.PLAN_DL / ust.PLAN_SZER))) * 100;
+    var licz = {}, kto = {};
+    if (o.licz) d.worki.forEach(function (w) { if (w.status === 'strych' && w.strefa) { licz[w.strefa] = (licz[w.strefa] || 0) + 1; (kto[w.strefa] = kto[w.strefa] || []).push(imionaDla(w) + (sezonTxt(w) ? ' ' + sezonTxt(w) : '')); } });
+    function tyt(z) { return o.licz ? ' title="' + e(z.nazwa + ': ' + (licz[z.id] || 0) + ' ' + ((licz[z.id] || 0) === 1 ? 'worek' : 'worków') + (kto[z.id] ? ' (' + kto[z.id].slice(0, 4).join('; ') + ')' : '')) + '"' : ''; }
+    var sels = o.sels || (o.sel ? [o.sel] : []);
+    var h = '<div class="mapa' + (o.edycja ? ' edycja' : '') + (rzut ? ' zrzutem' : '') + '" id="' + (o.id || 'mapa') + '" style="padding-top:' + prop + '%">';
+    if (rzut) h += '<img class="rzut" src="' + foto(ust.RZUT_ID, 1600) + '" alt="Rzut strychu" draggable="false">';
+    d.strefy.forEach(function (z, zi) {
+      h += '<button type="button" class="strefa' + (/^[A-Z] /.test(z.nazwa) ? ' lit' : (z.w * z.h < 42 ? ' mikro' : '')) + (z.w < 22 || z.h < 14 ? ' mala' : '') + (z.typ === 'zakaz' ? ' zakaz' : z.wys > 0 && z.wys <= 130 ? ' niska' : '') + (sels.indexOf(z.id) >= 0 ? ' sel' : '') + '" data-z="' + e(z.id) + '"' + tyt(z) + ' style="left:' + z.x + '%;top:' + z.y + '%;width:' + z.w + '%;height:' + z.h + '%"' + (o.edycja ? ' tabindex="-1"' : '') + '>' + (o.nr && o.nr[z.id] ? '<span class="numer">' + o.nr[z.id] + '</span>' : '') + (/^[A-Z] /.test(z.nazwa) ? '' : '<span class="n0">' + (zi + 1) + '</span>') + '<span>' + e(/^[A-Z] /.test(z.nazwa) ? z.nazwa.charAt(0) : krotka(z.nazwa)) + (z.typ === 'zakaz' || /^[A-Z] /.test(z.nazwa) ? '' : z.wys > 0 ? '<small class="wys">wys. ' + z.wys + ' cm</small>' : '') + '</span>' + (licz[z.id] ? '<span class="licz">' + licz[z.id] + '</span>' : '') + '</button>';
+    });
+    return h + '</div>';
+  }
+  function krotka(n) { return String(n).split(/[:(]/)[0].trim(); }
+  function strefaZ(x, zm) { var o = { id: x.id, nazwa: x.nazwa, x: x.x, y: x.y, w: x.w, h: x.h, polek: x.polek, zdjecie: x.zdjecie, typ: x.typ, wys: x.wys }; for (var k in zm) o[k] = zm[k]; return o; }
+  function polekTxt(n) { return n + ' ' + (n === 1 ? 'półka' : n < 5 ? 'półki' : 'półek'); }
+
+  function renderStrych() {
+    if (!S.dane) return;
+    var d = S.dane, ed = S.edytujPlan, rzut = d.ust.RZUT_ID;
+    $('planEdytuj').textContent = ed ? 'Gotowe' : 'Zmień plan';
+    $('planBox').innerHTML = ed ? mapa({ licz: false, edycja: true, id: 'mapaGlowna' }) : mapaMini({ licz: true, id: 'mapaGlowna' }, 60);
+    $('legendaBtn').classList.toggle('hidden', ed || !d.strefy.length);
+    $('planHint').classList.toggle('hidden', !ed); $('planHint').textContent = ed ? 'Przeciągnij palcem po planie, żeby narysować miejsce. Dotknij miejsca, żeby je zmienić.' : '';
+    var dod = '';
+    if (ed) dod += '<div class="card stack"><h3>Rzut strychu</h3><button class="btn primary" id="planGotowy" type="button">Wstaw plan strychu: strefy A–J (proste)</button><button class="btn" id="planSzczegol" type="button">Wstaw plan szczegółowy (39 miejsc)</button><p class="hint" style="margin-top:0">Proste: obrys strychu z 10 dużymi strefami (A–J), kominem i wejściem. Szczegółowe: osobne miejsca na każdą rzecz z rysunku. Potem możesz poprawić każde miejsce. Możesz też wgrać własny rzut i narysować miejsca palcem.</p><button class="btn" id="rzutWgraj" type="button">' + (rzut ? 'Zmień rzut' : 'Wgraj rzut') + '</button>' + (rzut ? '<button class="btn danger" id="rzutUsun" type="button">Usuń rzut</button>' : '') + '<input type="file" id="inRzut" accept="image/*" class="hidden"></div>';
+    if (ed && !d.strefy.length) dod += '<div class="card"><button class="btn" id="szybkiStart">Wstaw przykładowy układ (2 regały, środek, przy włazie)</button></div>';
+    if (ed && d.strefy.length) dod += '<div class="card"><h3>Strefy</h3>' + d.strefy.map(function (z) {
+      return '<div class="wiersz-strefy"><span><b style="color:var(--pom)">' + (d.strefy.indexOf(z) + 1) + '.</b> ' + e(z.nazwa) + '<br><small style="color:var(--szary)">' + (z.typ === 'zakaz' ? 'nic nie kładziemy' : polekTxt(z.polek) + (z.wys > 0 ? ', wys. ' + z.wys + ' cm' : '')) + '</small></span><button class="btn mala" data-zmien="' + e(z.id) + '">Edytuj</button><button class="btn mala danger" data-usunz="' + e(z.id) + '">Usuń</button></div>'; }).join('') + '</div>';
+    $('planDodatki').innerHTML = dod;
+    $('strefaLista').innerHTML = ''; $('strefaLegenda').innerHTML = '';
+  }
+
+  function pokazStrefe(id) {
+    var z = strefa(id), d = S.dane; if (!z) return;
+    var ws = d.worki.filter(function (w) { return w.status === 'strych' && w.strefa === id; }), h = '<div class="glowa"><h2 style="font-size:25px">' + e(z.nazwa) + '</h2><button class="zamknij" data-zamknij aria-label="Zamknij">×</button></div>';
+    if (z.typ === 'zakaz') h += '<div class="msg err">Tu nic nie kładziemy.</div>';
+    else {
+      h += '<p class="meta-l">' + e(polekTxt(z.polek) + ' i podłoga' + (z.wys > 0 ? ' · wysokość do ' + z.wys + ' cm' : '')) + '</p>';
+      if (z.zdjecie) h += '<img class="strefa-foto" src="' + foto(z.zdjecie, 700) + '" alt="Miejsce" style="max-height:22vh;max-height:22dvh">';
+      h += ws.length ? ws.map(kartaRzeczy).join('') : '<div class="pusto">Pusto</div>';
+    }
+    otworzModal(h);
+  }
+  function legendaModal() {
+    var cnt = {}; S.dane.worki.forEach(function (w) { if (w.status === 'strych' && w.strefa) cnt[w.strefa] = (cnt[w.strefa] || 0) + 1; });
+    otworzModal('<div class="glowa"><h2>Miejsca</h2><button class="zamknij" data-zamknij aria-label="Zamknij">×</button></div>' + S.dane.strefy.map(function (z, i) {
+      return '<button type="button" class="legenda' + (z.typ === 'zakaz' ? ' zak' : z.wys > 0 ? ' wys' : '') + '" data-lz="' + e(z.id) + '"><b>' + (/^[A-Z] /.test(z.nazwa) ? z.nazwa.charAt(0) : i + 1) + '</b><span>' + e(/^[A-Z] /.test(z.nazwa) ? z.nazwa.slice(2) : z.nazwa) + '</span>' + (cnt[z.id] ? '<small>' + cnt[z.id] + '</small>' : '') + '</button>'; }).join(''));
+  }
+
+  function podlaczRysowanie() {
+    var m = $('mapaGlowna'); if (!m || !S.edytujPlan) return;
+    var start = null, szkic = null;
+    function pkt(ev) { var r = m.getBoundingClientRect(); return { x: Math.max(0, Math.min(100, (ev.clientX - r.left) / r.width * 100)), y: Math.max(0, Math.min(100, (ev.clientY - r.top) / r.height * 100)) }; }
+    m.addEventListener('pointerdown', function (ev) {
+      if (ev.target.closest('.strefa')) return;
+      start = pkt(ev); m.setPointerCapture(ev.pointerId);
+      szkic = document.createElement('div'); szkic.className = 'szkic'; m.appendChild(szkic);
+    });
+    m.addEventListener('pointermove', function (ev) {
+      if (!start) return; var p = pkt(ev);
+      szkic.style.left = Math.min(start.x, p.x) + '%'; szkic.style.top = Math.min(start.y, p.y) + '%';
+      szkic.style.width = Math.abs(p.x - start.x) + '%'; szkic.style.height = Math.abs(p.y - start.y) + '%';
+    });
+    m.addEventListener('pointerup', function (ev) {
+      if (!start) return; var p = pkt(ev), s0 = start; start = null; if (szkic) szkic.remove();
+      var z = { x: Math.min(s0.x, p.x), y: Math.min(s0.y, p.y), w: Math.abs(p.x - s0.x), h: Math.abs(p.y - s0.y) };
+      if (z.w < 3 || z.h < 3) return;
+      pytajStrefe('Nowe miejsce', 'Regał ' + String.fromCharCode(65 + S.dane.strefy.length % 26), 4, function (n, polek, zd, ty, wy) { z.nazwa = n; z.polek = polek; z.zdjecie = zd; z.typ = ty; z.wys = wy; z.id = ''; zapiszStrefy(S.dane.strefy.concat([z])); });
+    });
+  }
+  function zapiszStrefy(lista) {
+    return api('zapiszStrefy', [lista]).then(function (s) { S.dane.strefy = s; renderStrych(); podlaczRysowanie(); }).catch(function (er) { komunikat(er.message, true); });
+  }
+  function pytajStrefe(tytul, nazwa, polek, ok, zdj0, typ0, wys0) {
+    var zdj = zdj0 || '', typ = typ0 === 'zakaz' ? 'zakaz' : 'skladowanie';
+    function podglad() { return zdj ? '<img class="strefa-foto" src="' + foto(zdj, 700) + '" alt="Zdjęcie miejsca">' : '<p class="hint" style="margin:0 0 8px">Bez zdjęcia.</p>'; }
+    $('modal2').innerHTML = '<h2>' + e(tytul) + '</h2><div class="field"><label for="nazwaIn">Nazwa</label><input type="text" id="nazwaIn" maxlength="40" value="' + e(nazwa) + '"></div>' +
+      '<div class="field"><label>Co tu można robić?</label><div class="chips" id="typMiejsca"><button type="button" class="chip" data-typ="skladowanie" aria-pressed="' + (typ === 'skladowanie') + '">Można składować</button><button type="button" class="chip" data-typ="zakaz" aria-pressed="' + (typ === 'zakaz') + '">Nic nie kładziemy (komin, wejście)</button></div></div>' +
+      '<div class="field" id="polWys"><label for="polekIn">Liczba półek (liczone od dołu, podłoga jest zawsze)</label><input type="number" id="polekIn" min="1" max="10" inputmode="numeric" value="' + polek + '"><label for="wysIn" style="margin-top:14px">Największa wysokość tutaj (cm, nieobowiązkowe)</label><input type="number" id="wysIn" min="0" max="400" inputmode="numeric" value="' + (wys0 > 0 ? wys0 : '') + '" placeholder="np. 120 pod niskim skosem"><p class="hint">Pomaga: aplikacja ostrzeże, gdy pudełko jest za wysokie na to miejsce.</p></div>' +
+      '<div class="field"><label>Zdjęcie tego miejsca (pomaga szybko trafić)</label><div id="zdjMiejsca">' + podglad() + '</div><button class="btn" type="button" id="zdjMiejscaBtn">Zrób zdjęcie miejsca</button><input type="file" accept="image/*" capture="environment" id="zdjMiejscaIn" class="hidden"></div>' +
+      '<div class="row"><button class="btn" id="nazwaAnuluj">Anuluj</button><button class="btn primary" id="nazwaOk">Zapisz</button></div>';
+    $('modal2Bg').classList.add('on');
+    function zamknij() { $('modal2Bg').classList.remove('on'); }
+    function typUstaw() { Array.prototype.forEach.call($('typMiejsca').children, function (c) { c.setAttribute('aria-pressed', c.dataset.typ === typ); }); $('polWys').classList.toggle('hidden', typ === 'zakaz'); }
+    $('typMiejsca').onclick = function (ev) { var b = ev.target.closest('[data-typ]'); if (!b) return; typ = b.dataset.typ; typUstaw(); };
+    typUstaw();
+    $('nazwaAnuluj').onclick = zamknij;
+    $('zdjMiejscaBtn').onclick = function () { $('zdjMiejscaIn').click(); };
+    $('zdjMiejscaIn').onchange = function () {
+      var f = this.files[0]; if (!f) return; $('zdjMiejsca').innerHTML = '<p class="hint" style="margin:0 0 8px">Wysyłam zdjęcie…</p>';
+      zmniejsz(f, 1280).then(doBase64).then(function (b64) { return api('wgrajZdjecie', ['MIEJSCE', b64]); }).then(function (id) { zdj = id; $('zdjMiejsca').innerHTML = podglad(); })
+        .catch(function (er) { $('zdjMiejsca').innerHTML = '<div class="msg err">' + e(er.message) + '</div>'; });
+    };
+    $('nazwaOk').onclick = function () { var n = $('nazwaIn').value.trim(); if (!n) return; var pk = Math.max(1, Math.min(10, parseInt($('polekIn').value, 10) || 4)); zamknij(); ok(n, pk, zdj, typ, typ === 'zakaz' ? 0 : Math.max(0, Math.min(400, parseInt($('wysIn').value, 10) || 0))); };
+  }
+  // plan strychu odrysowany z rysunku (położenia w % planu): nazwa, x, y, szer., wys., rodzaj, wysokość cm, półki
+  var UKLAD = [["Lato ogród: ławki, leżaki, huśtawka, poduchy, stół", 43.7, 1.1, 9.7, 25.0, "skladowanie", 0, 3], ["Odzież narty dorośli, rękawice, czapki", 58.2, 4.3, 5.3, 3.1, "skladowanie", 0, 3], ["Odzież zima dzieci", 67.1, 2.1, 7.6, 2.3, "skladowanie", 0, 3], ["Gąsiory do wina", 53.4, 8.0, 6.6, 3.7, "skladowanie", 0, 1], ["Kaski, gogle, serwis nart, rękawice", 58.7, 11.6, 7.4, 4.2, "skladowanie", 0, 3], ["Komin", 54.3, 15.8, 11.5, 11.6, "zakaz", 0, 1], ["Sport zima: narty, deski, kije, sanki, buty", 80.1, 1.3, 9.2, 9.3, "skladowanie", 0, 3], ["Klatki dla zwierząt", 82.1, 10.6, 7.1, 6.8, "skladowanie", 0, 3], ["Boże Narodzenie: ozdoby, lampki, girlandy", 82.1, 17.4, 7.1, 5.1, "skladowanie", 0, 3], ["Dywany", 84.2, 22.5, 5.4, 22.5, "skladowanie", 0, 1], ["Ciuchy i buty (opisane)", 43.7, 27.7, 8.6, 16.4, "skladowanie", 0, 3], ["Wejście na strych", 65.5, 46.3, 20.2, 7.1, "zakaz", 0, 1], ["Namioty i karimaty", 84.2, 57.0, 5.4, 3.7, "skladowanie", 0, 3], ["Śpiwory", 65.3, 60.5, 4.3, 7.5, "skladowanie", 0, 3], ["Walizki i torby", 85.2, 64.0, 4.4, 17.4, "skladowanie", 0, 3], ["Wózki, nosidła dla dzieci", 85.2, 81.7, 4.4, 8.0, "skladowanie", 0, 3], ["Kuchnia Kalewscy-Giżycko", 76.7, 89.7, 12.9, 3.2, "skladowanie", 0, 3], ["Zabawki dla Samojlików", 76.7, 92.9, 12.9, 2.7, "skladowanie", 0, 3], ["Futra i cuchy", 61.4, 90.0, 15.3, 5.6, "skladowanie", 0, 3], ["Strefa moto", 43.9, 85.7, 18.9, 9.9, "skladowanie", 0, 1], ["Archiwum X: Caritas, VHS, stare, prenumeraty", 43.9, 72.7, 13.3, 12.9, "skladowanie", 0, 3], ["Szafka podręczna", 43.4, 55.8, 8.7, 4.2, "skladowanie", 0, 3], ["Skrzynka na skrzynki", 43.4, 60.0, 9.2, 4.0, "skladowanie", 0, 3], ["Farby i płytki", 43.4, 64.0, 9.2, 4.0, "skladowanie", 0, 3], ["Turystyka: materace, torby, plandeki", 43.4, 68.0, 8.7, 4.7, "skladowanie", 0, 3], ["Niski skos: miejsce 1", 3.1, 36.5, 7.7, 5.0, "skladowanie", 120, 3], ["Niski skos: miejsce 2", 3.1, 41.6, 7.7, 5.0, "skladowanie", 120, 3], ["Niski skos: miejsce 3", 3.1, 46.8, 7.7, 5.0, "skladowanie", 120, 3], ["Niski skos: miejsce 4", 3.1, 51.9, 7.7, 5.5, "skladowanie", 120, 3], ["Niski skos: miejsce 5", 10.7, 38.3, 5.1, 5.1, "skladowanie", 120, 3], ["Niski skos: miejsce 6", 10.7, 43.5, 5.1, 3.7, "skladowanie", 120, 3], ["Niski skos: miejsce 7", 10.7, 47.4, 5.1, 4.7, "skladowanie", 120, 3], ["Niski skos: miejsce 8", 10.7, 52.2, 5.1, 5.2, "skladowanie", 120, 3], ["Niski skos: miejsce 9", 16.1, 54.5, 8.9, 3.1, "skladowanie", 120, 3], ["Niski skos: miejsce 10", 16.1, 38.3, 4.3, 5.8, "skladowanie", 120, 3], ["Niski skos: miejsce 11", 20.6, 36.5, 9.5, 3.2, "skladowanie", 120, 3], ["Niski skos: miejsce 12", 37.2, 40.2, 6.1, 6.8, "skladowanie", 120, 3], ["Niski skos: miejsce 13", 25.5, 55.3, 12.2, 2.3, "skladowanie", 120, 3], ["Niski skos: miejsce 14", 31.1, 36.5, 12.2, 3.2, "skladowanie", 120, 3]];
+  var UKLAD_PROSTY = [["A Ogród i gąsiory (północ, lewa strona)", 43.4, 1.0, 17.9, 27.0, "skladowanie", 0, 3], ["B Odzież zimowa i kaski (północ, środek)", 61.2, 1.0, 18.4, 14.8, "skladowanie", 0, 3], ["C Sport zima, klatki, Boże Narodzenie (północ, prawa)", 79.6, 1.0, 10.0, 21.5, "skladowanie", 0, 3], ["D Prawa ściana: dywany, namioty, walizki, wózki", 79.6, 22.5, 10.0, 67.2, "skladowanie", 0, 3], ["E Lewa ściana: ciuchy i buty", 43.4, 28.0, 17.9, 27.8, "skladowanie", 0, 3], ["F Niski skos, lewe skrzydło (miejsca 1–14)", 2.6, 36.3, 40.8, 21.2, "skladowanie", 120, 3], ["G Środek: przejście i śpiwory", 61.2, 15.8, 18.4, 74.0, "skladowanie", 0, 3], ["H Lewa ściana południe: szafki, farby, turystyka, archiwum", 43.4, 55.8, 17.9, 29.8, "skladowanie", 0, 3], ["I Strefa moto", 43.4, 85.5, 17.9, 10.1, "skladowanie", 0, 1], ["J Południe: futra, kuchnia, zabawki", 61.2, 89.7, 28.4, 5.9, "skladowanie", 0, 3], ["Komin", 54.3, 15.8, 11.5, 11.6, "zakaz", 0, 1], ["Wejście na strych", 65.5, 46.3, 20.2, 7.1, "zakaz", 0, 1]];
+  function wstawPlanStrychu(uklad) {
+    var ile = S.dane.worki.filter(function (w) { return w.status === 'strych' && w.strefa; }).length;
+    if (S.dane.strefy.length && !confirm('Zastąpić obecne miejsca nowym planem?' + (ile ? ' ' + ile + ' worków straci przypisane miejsce i trzeba je będzie wybrać na nowo.' : ''))) return;
+    komunikat('Wstawiam plan strychu…');
+    fetch('plan-strychu.png').then(function (r) { if (!r.ok) throw new Error('Nie mogę pobrać planu strychu.'); return r.blob(); })
+      .then(function (b) { return zmniejsz(b, 1400); })
+      .then(function (b) { return rozmiarObrazu(b).then(function (r) { return doBase64(b).then(function (b64) { return api('wgrajZdjecie', ['RZUT', b64]); }).then(function (id) { return api('ustawRzut', [id, r.h / r.w]); }); }); })
+      .then(function (u) {
+        S.dane.ust.RZUT_ID = u.RZUT_ID; S.dane.ust.RZUT_PROP = u.RZUT_PROP;
+        return zapiszStrefy(uklad.map(function (z) { return { id: '', nazwa: z[0], x: z[1], y: z[2], w: z[3], h: z[4], typ: z[5], wys: z[6], polek: z[7], zdjecie: '' }; }));
+      }).then(function () { komunikat('Plan strychu wstawiony. Dotknij miejsca, żeby zmienić nazwę, wysokość albo dodać zdjęcie.'); })
+      .catch(function (er) { komunikat(er.message, true); });
+  }
+  function rozmiarObrazu(b) {
+    return new Promise(function (ok, nie) { var u = URL.createObjectURL(b), i = new Image(); i.onload = function () { URL.revokeObjectURL(u); ok({ w: i.naturalWidth, h: i.naturalHeight }); }; i.onerror = nie; i.src = u; });
+  }
+  function wgrajRzut(plik) {
+    komunikat('Wysyłam rzut…');
+    zmniejsz(plik, 1600).then(function (b) {
+      return rozmiarObrazu(b).then(function (r) { return doBase64(b).then(function (b64) { return api('wgrajZdjecie', ['RZUT', b64]); }).then(function (id) { return api('ustawRzut', [id, r.h / r.w]); }); });
+    }).then(function (u) { S.dane.ust.RZUT_ID = u.RZUT_ID; S.dane.ust.RZUT_PROP = u.RZUT_PROP; renderStrych(); podlaczRysowanie(); komunikat('Rzut zapisany. Teraz narysuj strefy.'); })
+      .catch(function (er) { komunikat(er.message, true); });
+  }
+
+  /* ---------- etykiety ---------- */
+  function nastepnyWolny() {
+    var m = 0; S.dane.worki.forEach(function (w) { if (/^\d+$/.test(w.id)) m = Math.max(m, +w.id); });
+    return m + 1;
+  }
+  function svgQr(tekst) {
+    var q = qrcode(0, 'M'); q.addData(tekst); q.make();
+    return q.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+  }
+  var PRZYM = { 'Wiosna': 'wiosenne', 'Lato': 'letnie', 'Jesień': 'jesienne', 'Zima': 'zimowe', 'Cały rok': 'całoroczne' };
+  function sezonyWorka(w) { return SEZ4.concat(['Cały rok']).filter(function (n) { return w.tagi.indexOf(n) >= 0; }); }
+  function sezonTxt(w) {      // np. „Lato 2026”
+    var sz = sezonyWorka(w), rok = String(w.zmieniono || w.wstawiono).slice(0, 4);
+    return sz.length ? (sz.indexOf('Cały rok') >= 0 ? 'Cały rok' : sz.join(' / ')) + ' ' + rok : '';
+  }
+  function rodzajTxt(w) {     // np. „ciuchy letnie · 104–110”
+    var sz = sezonyWorka(w), adj = sz.map(function (n) { return PRZYM[n]; }).join(' / ');
+    if (w.rodzaj === 'Dom') return (w.tagi.filter(function (t) { return DOMOWE.indexOf(t) >= 0; }).join(', ').toLowerCase() || 'tekstylia domowe') + (adj ? ' · ' + adj : '');
+    return (w.rodzaj === 'Obuwie' ? 'obuwie' : 'ciuchy') + (adj ? ' ' + adj : '') + (rozmiarTxt(w) && w.rodzaj !== 'Obuwie' ? ' · ' + rozmiarTxt(w) : '') + (w.rodzaj === 'Obuwie' && w.rozmiarOd ? ' · ' + rozmiarTxt(w) : '');
+  }
+  function dataTxt(w) {
+    var z = String(w.zmieniono || '').slice(0, 10), t = 'zał. ' + pl(w.wstawiono);
+    return z && z > w.wstawiono ? t + ' · edyt. ' + pl(z) : t;
+  }
+  function rodzajA5(w) {
+    var sz = sezonyWorka(w), adj = sz.map(function (n) { return PRZYM[n]; }).join(' / ');
+    if (w.rodzaj === 'Dom') return (w.tagi.filter(function (t) { return DOMOWE.indexOf(t) >= 0; }).join(', ').toLowerCase() || 'tekstylia domowe') + (adj ? ' · ' + adj : '');
+    return (w.rodzaj === 'Obuwie' ? 'obuwie' : 'ciuchy') + (adj ? ' ' + adj : '');
+  }
+  function klasaImienia(t) { var n = t.length; return n <= 6 ? 'w1' : n <= 10 ? 'w2' : n <= 16 ? 'w3' : n <= 22 ? 'w4' : 'w5'; }
+  function kartkaPusta(id, g) {
+    return '<div class="et5 ' + (g ? 'g' : 'd') + '"><div class="gora"><div class="wl w2">STRYCH</div><div class="nrb">#' + e(id) + '</div></div>' +
+      '<div class="linia" style="margin-top:4mm">Dla kogo:</div><div class="linia" style="margin-top:2mm">Sezon i rodzaj:</div><div class="linia" style="margin-top:2mm">Data:</div>' +
+      '<div class="dol">' + svgQr(linkWorka(id)) + '</div></div>';
+  }
+  function kartkaOpis(w, g) {
+    var wl = imionaDla(w), rozm = rozmiarTxt(w), lewy = w.rodzaj === 'Dom' ? ['DOM', (w.tagi.filter(function (t) { return DOMOWE.indexOf(t) >= 0; }).join(', ') || '—'), true] : [w.rodzaj === 'Obuwie' ? 'BUTY' : 'ROZMIAR', (w.rozmiarOd ? (w.rozmiarOd === w.rozmiarDo ? w.rozmiarOd : w.rozmiarOd + '–' + w.rozmiarDo) : '—'), false];
+    return '<div class="et5 ' + (g ? 'g' : 'd') + '"><div class="gora"><div class="wl ' + klasaImienia(wl) + '">' + e(wl) + '</div><div class="nrb">#' + e(w.id) + '</div></div>' +
+      '<div class="sez">' + e(sezonTxt(w) || rodzajA5(w)) + '</div><div class="rod">' + e(sezonTxt(w) ? rodzajA5(w) : '') + '</div><div class="dat">' + e(dataTxt(w)) + '</div>' +
+      '<div class="dol"><div class="bok"><div class="k">' + e(lewy[0]) + '</div><div class="v' + (lewy[2] || lewy[1].length > 7 ? ' m' : lewy[1].length > 4 ? ' s' : '') + '">' + e(lewy[1]) + '</div></div>' + svgQr(linkWorka(w.id)) + '<div class="bok r">Zeskanuj aparatem telefonu:<br>zdjęcie i zawartość</div></div></div>';
+  }
+  function arkuszHtml(items, poz) {       // items: id (tekst) albo worek; dwie kartki A5 na stronę A4
+    var sloty = [], i; for (i = 1; i < poz; i++) sloty.push(null);
+    items.forEach(function (x) { sloty.push(x); });
+    var h = '';
+    for (i = 0; i < sloty.length; i += 2) {
+      h += '<div class="strona">';
+      [sloty[i], sloty[i + 1]].forEach(function (x, k) { if (x) h += typeof x === 'string' ? kartkaPusta(x, k === 0) : kartkaOpis(x, k === 0); });
+      h += '</div>';
+    }
+    return h;
+  }
+  function drukStan() { try { return JSON.parse(odczytaj('strych.druk') || '{}'); } catch (x) { return {}; } }
+  function doWydruku(w) { return w.status === 'strych' && drukStan()[w.id] !== w.zmieniono; }
+  function elementyEtykiet() {
+    var poz = parseInt($('etPoz').value, 10) === 2 ? 2 : 1, items = [];
+    if (S.etTryb === 'puste') {
+      var od = Math.max(1, parseInt($('etOd').value, 10) || 1), ile = Math.max(1, Math.min(20, parseInt($('etIle').value, 10) || 1));
+      for (var i = 0; i < ile; i++) items.push(normId(String(od + i)));
+    } else {
+      (S.etWybrane || []).forEach(function (id) { var w = worek(id); if (w && w.status === 'strych') items.push(w); });
+    }
+    return { items: items, poz: poz };
+  }
+  function renderEtykiety() {
+    if (!S.dane) return;
+    var akt = S.dane.worki.filter(function (w) { return w.status === 'strych'; });
+    if (!S.etTryb) S.etTryb = akt.length ? 'opis' : 'puste';
+    if (!S.etWybrane) S.etWybrane = akt.filter(doWydruku).map(function (w) { return w.id; });
+    if (!$('etOd').value) $('etOd').value = nastepnyWolny();
+    if (!$('etPoz').dataset.init) { $('etPoz').dataset.init = '1'; $('etPoz').value = odczytaj('strych.poz') === '2' ? '2' : '1'; }
+    $('etTryb').innerHTML = chip('data-ettryb="opis"', 'Z opisem (worki)', S.etTryb === 'opis') + chip('data-ettryb="puste"', 'Puste (numer i linie)', S.etTryb === 'puste');
+    $('etOpis').classList.toggle('hidden', S.etTryb !== 'opis'); $('etPuste').classList.toggle('hidden', S.etTryb !== 'puste');
+    var sorted = akt.slice().sort(function (a, b) { return (doWydruku(b) ? 1 : 0) - (doWydruku(a) ? 1 : 0) || a.id.localeCompare(b.id); });
+    $('etLista').innerHTML = sorted.length ? sorted.map(function (w) {
+      return '<label class="et-wiersz" style="margin:0"><input type="checkbox" data-et="' + e(w.id) + '"' + (S.etWybrane.indexOf(w.id) >= 0 ? ' checked' : '') + '><span><b>#' + e(w.id) + '</b> ' + e(imionaDla(w)) + ' · ' + e(sezonTxt(w) || rodzajA5(w)) + '</span>' + (doWydruku(w) ? ' <span class="pill toku">do wydruku</span>' : '') + '</label>'; }).join('') : '<div class="pusto">Nie ma jeszcze zapisanych worków.</div>';
+    var z = elementyEtykiet();
+    $('etDrukuj').disabled = !z.items.length;
+    $('etDrukuj').textContent = z.items.length ? 'Wydrukuj (' + z.items.length + ')' : 'Zaznacz worki do wydruku';
+  }
+  function drukuj() {
+    var z = elementyEtykiet(); if (!z.items.length) return;
+    S.druk = { worki: z.items.filter(function (x) { return typeof x !== 'string'; }), n: z.items.length, poz: z.poz };
+    $('arkuszDruk').innerHTML = arkuszHtml(z.items, z.poz);
+    document.body.classList.add('druk');
+    setTimeout(function () { window.print(); }, 50);
+  }
+  window.addEventListener('afterprint', function () {
+    document.body.classList.remove('druk'); $('arkuszDruk').innerHTML = '';
+    if (!S.druk) return;
+    var st = drukStan(); S.druk.worki.forEach(function (w) { st[w.id] = w.zmieniono; }); zapamietaj('strych.druk', JSON.stringify(st));
+    var nast = ((S.druk.poz - 1 + S.druk.n) % 2) + 1;
+    zapamietaj('strych.poz', String(nast)); $('etPoz').value = nast;
+    S.etWybrane = null; S.druk = null; if (S.ekran === 'etykiety') renderEtykiety();
+  });
+
+  /* ---------- ustawienia ---------- */
+  function renderUst() {
+    if (!S.dane) return;
+    var d = S.dane, h = '';
+    d.domownicy.forEach(function (o, i) {
+      h += '<div class="stack" style="border-bottom:1px solid var(--piasek);padding-bottom:12px;margin-bottom:12px"><div class="row"><input type="text" data-di="' + i + '" data-p="imie" value="' + e(o.imie) + '" aria-label="Imię" maxlength="30"><input type="number" data-di="' + i + '" data-p="rokUr" value="' + e(o.rokUr) + '" placeholder="rok urodzenia" aria-label="Rok urodzenia" inputmode="numeric" min="1900" max="2100"></div>' +
+        '<div class="row"><input type="email" data-di="' + i + '" data-p="email" value="' + e(o.email) + '" placeholder="e-mail (opcjonalnie)" aria-label="E-mail"><select data-di="' + i + '" data-p="rola" aria-label="Rodzaj pozycji"><option value="osoba"' + (o.rola !== 'wspolne' ? ' selected' : '') + '>Osoba</option><option value="wspolne"' + (o.rola === 'wspolne' ? ' selected' : '') + '>Wspólne (dom)</option></select></div>' +
+        '<div class="chips">' + PALETA.map(function (c) { return '<button type="button" class="chip" data-di="' + i + '" data-kolor="' + c + '" aria-pressed="' + (o.kolor === c) + '" aria-label="Kolor"><span class="kropka" style="background:' + c + ';margin:0"></span></button>'; }).join('') +
+        '<button type="button" class="chip" data-dusun="' + i + '">Usuń</button></div></div>';
+    });
+    h += '<button class="btn" id="domDodaj">+ Dodaj osobę</button><button class="btn primary" id="domZapisz">Zapisz domowników</button>';
+    $('ustDom').innerHTML = h;
+    S.edytowani = d.domownicy.map(function (o) { return JSON.parse(JSON.stringify(o)); });
+    $('ustPoj').innerHTML = POJ.map(function (p) { return '<div class="field"><label for="poj' + p + '">' + e(p) + '</label><input type="text" id="poj' + p + '" data-poj="' + p + '" maxlength="60" value="' + e(d.ust.POJEMNIKI[p] || '') + '"><label for="pojw' + p + '" style="margin-top:8px">Wysokość (cm)</label><input type="number" id="pojw' + p + '" data-pojw="' + p + '" min="5" max="150" inputmode="numeric" value="' + e(d.ust.POJEMNIKI_WYS[p] || '') + '"></div>'; }).join('') + '<p class="hint" style="margin-top:0">Wysokość służy do ostrzeżeń: pudełko wyższe niż miejsce na skosie się tam nie zmieści.</p><button class="btn" id="pojZapisz">Zapisz pojemniki</button>';
+    $('kartaPlan').classList.toggle('hidden', !!d.ust.RZUT_ID);
+    $('planSzer').value = d.ust.PLAN_SZER; $('planDl').value = d.ust.PLAN_DL;
+    var lnk = bazaUrl() + '?k=' + encodeURIComponent(d.ust.KOD);
+    $('zapros').innerHTML = svgQr(lnk); S.linkZaproszenia = lnk;
+  }
+
+  /* ---------- szczegóły worka ---------- */
+  function otworzModal(html) { $('modal').className = 'modal'; $('modal').innerHTML = html; $('modalBg').classList.add('on'); $('modal').scrollTop = 0; }
+  function zamknijModal() {
+    $('modalBg').classList.remove('on'); $('modal').innerHTML = ''; F = null; zatrzymajKamere();
+    if (/^#\/w\//.test(location.hash)) history.replaceState(null, '', bazaUrl());
+  }
+  function otworzWorek(idRaw) {
+    var id = normId(idRaw), w = worek(id);
+    if (!w) return formularz({ id: id });
+    if (w.status !== 'strych') return szczegoly(w);
+    szczegoly(w);
+  }
+  function szczegoly(w) {
+    var z = strefa(w.strefa), h = '', fresh = S.swiezo === w.id, akt = w.status === 'strych';
+    if (fresh) S.swiezo = null;
+    h += '<div class="glowa" style="margin-bottom:8px"><div><div class="duzy-nr">#' + e(w.id) + ' · ' + (w.rodzaj === 'Odzież' ? 'UBRANIA' : w.rodzaj === 'Obuwie' ? 'BUTY' : 'DOM') + '</div><h2 style="font-size:27px">' + e(imionaDla(w)) + '</h2></div><button class="zamknij" data-zamknij aria-label="Zamknij">×</button></div>';
+    if (fresh) h += '<div class="msg" style="padding:10px 14px;font-size:17px;margin-bottom:8px">Zapisane. Wydrukuj kartkę A5.</div>';
+    h += '<div class="dwie"><div class="foto-box"><div class="zdjecia">' + w.zdjecia.map(function (i) { return '<img src="' + foto(i, 800) + '" alt="Zawartość" loading="lazy">'; }).join('') + '</div></div>' + (akt && z ? mapaMini({ sel: z.id, id: 'mapaSzcz' }, 26) : '') + '</div>';
+    h += '<div class="miejsce-l">' + e(akt ? (miejsceTekst(w) || 'Miejsce nieustawione') : 'Zabrane ' + pl(w.zdjeto)) + '</div>';
+    h += '<div class="meta-l">' + e([rozmiarTxt(w), sezonTxt(w).replace(/ \d{4}$/, ''), w.pojemnik].filter(Boolean).join(' · ')) + '</div>';
+    if (akt) h += '<div class="pills" style="display:flex;gap:6px;flex-wrap:wrap;max-height:70px;overflow:hidden;margin-bottom:6px">' + pillsWorka(w) + '</div>';
+    if (w.rzeczy.length) h += '<div class="meta-l" style="color:var(--grafit)"><b>Rzeczy:</b> ' + e(w.rzeczy.slice(0, 6).join(', ')) + '</div>';
+    h += '<div class="stack" style="margin-top:8px">';
+    if (akt) {
+      h += '<div class="dwa">' + (fresh ? '<button class="btn primary" data-akcja="etykieta">Kartka A5</button>' : '<button class="btn primary" data-akcja="przejrzane">Sprawdziłem</button>') + '<button class="btn dark" data-akcja="zdejmij">Zabrałem</button></div>';
+      h += '<div class="dwa"><button class="btn" data-akcja="przenies">Przenieś</button><button class="btn" data-akcja="wiecej">Więcej</button></div>';
+    } else h += '<button class="btn primary" data-akcja="wstaw">Nowy worek z tym numerem</button><button class="btn danger" data-akcja="usun">Usuń wpis</button>';
+    h += '</div>';
+    S.biezacy = w.id;
+    otworzModal(h);
+  }
+  function wiecejModal(w) {
+    var l = [['Włożony', pl(w.wstawiono) + (w.dodal ? ' (' + w.dodal + ')' : '')], ['Sprawdzony', w.przejrzano ? pl(w.przejrzano) : 'jeszcze nie'], ['Przypomnienie', w.przegladDo ? pl(w.przegladDo) : 'brak']];
+    if (w.opis) l.push(['Dopisek', w.opis]);
+    $('modal2').innerHTML = '<h2>Worek #' + e(w.id) + '</h2><dl class="info" style="box-shadow:none;padding:0;background:none">' + l.map(function (x) { return '<dt>' + e(x[0]) + '</dt><dd>' + e(x[1]) + '</dd>'; }).join('') + '</dl>' +
+      '<div class="stack"><button class="btn" data-akcja="edytuj">Zmień</button><button class="btn" data-akcja="etykieta">Kartka A5</button><button class="btn danger" data-akcja="usun">Usuń wpis</button><button class="btn" id="wiecejZamknij" type="button">Zamknij</button></div>';
+    $('modal2Bg').classList.add('on');
+    $('wiecejZamknij').onclick = function () { $('modal2Bg').classList.remove('on'); };
+  }
+
+  /* ---------- opcje przypomnienia ---------- */
+  function workF() {
+    var od = F.od || F.do, dow = F.do || F.od, a = numr(od), c = numr(dow);
+    if ((a !== null && c !== null && a > c) || (a === null && c === null && UBR.indexOf(od) > UBR.indexOf(dow))) { var x = od; od = dow; dow = x; }
+    return { status: 'strych', rodzaj: F.rodzaj, rozmiarOd: od, rozmiarDo: dow, dla: F.dla || [], czekaNa: F.czekaNa };
+  }
+  function opcjeDat() {
+    var t = dzis(), o = [], tagi = F.tagi, r = dopasowanie(workF());
+    if (tagi.indexOf('Do oddania') >= 0 || tagi.indexOf('Wyrośnięte') >= 0) o.push({ k: '1m', l: 'Za miesiąc (decyzja: oddać?)', d: plusMies(t, 1) });
+    if (r && r.t === 'przyszlosc' && r.lat >= 0.5) { var dp = plusMies(t, Math.max(1, Math.round(r.lat * 12) - 2)); o.push({ k: 'pasuje', l: 'Gdy zacznie pasować (ok. ' + r.rok + '): ' + pl(dp), d: dp }); }
+    var sez = dataSezonowa(tagi);
+    if (sez) o.push({ k: 'sezon', l: 'Przed sezonem ' + sez.nazwa + ': ' + pl(sez.d), d: sez.d });
+    o.push({ k: '3m', l: 'Za 3 mies.', d: plusMies(t, 3) }, { k: '6m', l: 'Za 6 mies.', d: plusMies(t, 6) }, { k: '12m', l: 'Za rok', d: plusMies(t, 12) }, { k: 'wlasna', l: 'Własna data', d: '' }, { k: 'brak', l: 'Bez przypomnienia', d: '' });
+    return o;
+  }
+  function domyslnyTryb() {
+    var o = opcjeDat().map(function (x) { return x.k; });
+    return o.indexOf('1m') >= 0 ? '1m' : o.indexOf('pasuje') >= 0 ? 'pasuje' : o.indexOf('sezon') >= 0 ? 'sezon' : '6m';
+  }
+  function renderDaty(root) {
+    var o = opcjeDat(), box = root.querySelector('#fDaty');
+    if (!F.reczny || !o.some(function (x) { return x.k === F.tryb; })) F.tryb = domyslnyTryb();
+    box.innerHTML = '<div class="chips">' + o.map(function (x) { return chip('data-tryb="' + x.k + '"', x.l, F.tryb === x.k); }).join('') + '</div>' +
+      (F.tryb === 'wlasna' ? '<div style="margin-top:10px"><input type="date" id="fDataWl" value="' + e(F.dataWl || '') + '" min="' + dzis() + '"></div>' : '');
+    F.opcje = o;
+  }
+  function dataPrzypomnienia(root) {
+    var x = F.opcje.filter(function (o) { return o.k === F.tryb; })[0];
+    if (!x || F.tryb === 'brak') return '';
+    if (F.tryb === 'wlasna') { var v = root.querySelector('#fDataWl'); return v ? v.value : ''; }
+    return x.d;
+  }
+
+  /* ---------- formularz worka ---------- */
+  var KROKI = {
+    zdj: ['Zrób zdjęcie', ''], rodzaj: ['Co to jest?', ''], dla: ['Dla kogo?', ''], roz: ['Jaki rozmiar?', ''], sezon: ['Na jaki sezon?', ''],
+    poj: ['Jakie pudełko?', ''], gdzie: ['Gdzie położysz?', ''], dod: ['Dodatki (nieobowiązkowe)', ''], data: ['Kiedy przypomnieć?', '']
+  };
+  function krokiAktywne() {
+    var dom = F.rodzaj === 'Dom', k = ['zdj', 'rodzaj'];
+    if (!(dom && wspolna())) k.push('dla');
+    if (!dom) k.push('roz');
+    return k.concat(['sezon', 'poj', 'gdzie', 'dod', 'data']);
+  }
+  function krok(k, tresc) { return '<section class="krok hidden" data-k="' + k + '"><h2 class="kt">' + e(KROKI[k][0]) + '</h2>' + tresc + '</section>'; }
+  function formularz(o) {
+    var w = worek(o.id), edycja = w && w.status === 'strych';
+    var ostatnie = {}; try { ostatnie = JSON.parse(odczytaj('strych.ostatnie') || '{}'); } catch (x) {}
+    F = {
+      id: o.id, edycja: edycja, k: 'zdj',
+      rodzaj: edycja ? w.rodzaj : (ostatnie.rodzaj || 'Odzież'),
+      dla: edycja ? w.dla.slice() : (ostatnie.dla ? ostatnie.dla.filter(osoba) : []),
+      od: edycja ? w.rozmiarOd : '', do: edycja ? w.rozmiarDo : '',
+      rzeczy: edycja ? w.rzeczy.slice() : [], opis: edycja ? w.opis : '', pojemnik: edycja ? w.pojemnik : (ostatnie.pojemnik || ''),
+      tagi: edycja ? w.tagi.slice() : [], czekaNa: edycja ? w.czekaNa : '',
+      strefa: edycja ? w.strefa : (ostatnie.strefa && strefa(ostatnie.strefa) ? ostatnie.strefa : ''), polka: edycja ? w.polka : (ostatnie.polka || ''),
+      zdjecia: edycja ? w.zdjecia.map(function (i) { return { id: i, url: foto(i, 300) }; }) : [],
+      reczny: false, tryb: '', dataWl: ''
+    };
+    if (edycja && w.przegladDo) { F.reczny = true; F.tryb = 'wlasna'; F.dataWl = w.przegladDo; }
+    var d = S.dane, h = '';
+    h += '<div class="gorny"><span class="postep-t" id="kTytul"></span><div class="postep-pasek"><div id="kPasek"></div></div>' + (edycja ? '<button class="btn mala" id="fZapiszTeraz" type="button">Zapisz</button>' : '') + '<button class="zamknij" data-zamknij aria-label="Zamknij">×</button></div><div id="fMsg"></div><div class="kroki">';
+    h += krok('zdj', '<div class="zdjecia edycja" id="fZdj"></div><div class="foto-przyciski"><button class="btn primary" type="button" id="fAparat">Aparat</button><button class="btn" type="button" id="fGaleria">Z telefonu</button></div>' +
+         '<input type="file" accept="image/*" capture="environment" id="inAparat" class="hidden"><input type="file" accept="image/*" id="inGaleria" class="hidden" multiple>');
+    h += krok('rodzaj', '<div class="chips" id="fRodzajF">' + RODZAJE.map(function (r) { return chip('data-rodzaj="' + r + '"', r === 'Odzież' ? 'Ubrania' : r === 'Obuwie' ? 'Buty' : 'Dom', F.rodzaj === r); }).join('') + '</div>');
+    h += krok('dla', '<div class="chips" id="fDla"></div>');
+    h += krok('roz', '<div class="row"><div><label for="fOd">Od</label><select id="fOd"></select></div><div><label for="fDo">Do</label><select id="fDo"></select></div></div><p class="hint" id="fHint" style="font-size:15.5px"></p>');
+    h += krok('sezon', '<div class="chips" id="fSezon">' + SEZ4.concat(['Cały rok']).map(function (t) { return chip('data-tag="' + t + '"', t, F.tagi.indexOf(t) >= 0); }).join('') + '</div>' +
+         '<div id="sDomTagi" style="margin-top:18px"><label>Co dokładnie?</label><div class="chips">' + DOMOWE.map(function (t) { return chip('data-tag="' + t + '"', t, F.tagi.indexOf(t) >= 0); }).join('') + '</div></div>');
+    h += krok('poj', '<div class="chips" id="fPoj">' + POJ.map(function (p) { return chip('data-poj="' + p + '"', p, F.pojemnik === p); }).join('') + '</div>');
+    h += krok('gdzie', d.strefy.length ? '<div id="fMapa"></div><div class="miejsce-l" id="fMiejsce" style="font-size:19px;margin:6px 0"></div><div class="chips" id="fPolka"></div>' + (d.strefy.length > 14 ? '<select id="fStrefaSel" style="margin-top:10px"></select>' : '') : '<p class="hint" style="margin:0">Plan strychu jest pusty. Zapisz worek, a miejsce wybierzesz potem.</p>');
+    h += krok('dod', '<div class="chips" style="margin-bottom:12px">' + STATUSY.map(function (t) { return chip('data-tag="' + t + '"', t, F.tagi.indexOf(t) >= 0); }).join('') + '</div>' +
+         '<div id="sCzeka" style="margin-bottom:14px"><select id="fCzeka" aria-label="Czeka na"><option value="">Czeka na: nikt</option>' + d.domownicy.filter(function (p) { return p.rola !== 'wspolne'; }).map(function (p) { return '<option value="' + e(p.id) + '"' + (F.czekaNa === p.id ? ' selected' : '') + '>Czeka na: ' + e(p.imie) + '</option>'; }).join('') + '</select></div>' +
+         '<label for="fRzecz">Rzeczy do szukania</label><div style="display:flex;gap:8px"><input type="text" id="fRzecz" maxlength="60" placeholder="np. czarne kozaki" enterkeyhint="done" style="flex:1"><button class="btn mala" type="button" id="fRzeczDodaj" style="flex:0 0 auto">Dodaj</button></div><div class="chips" id="fRzeczy" style="margin-top:10px"></div><input type="hidden" id="fOpis" value="' + e(F.opis) + '">');
+    h += krok('data', '<div class="podsum" id="fPodsum"></div><div id="fDaty"></div>');
+    h += '</div><div class="dolne"><button class="btn" id="kWstecz" type="button" style="flex:.6">Wstecz</button><button class="btn primary" id="fZapisz" type="button">Dalej</button></div>';
+    otworzModal(h); $('modal').classList.add('krokowy');
+    var root = $('modal');
+    renderZdjec(root); renderRzeczy(root); if (d.strefy.length) renderMapyForm(root); odswiezForm(root); pokazKrok(root);
+  }
+  function pokazKrok(root) {
+    var k = krokiAktywne(), i = k.indexOf(F.k);
+    if (i < 0) { F.k = k[0]; i = 0; }
+    Array.prototype.forEach.call(root.querySelectorAll('.krok'), function (x) { x.classList.toggle('hidden', x.dataset.k !== F.k); });
+    root.querySelector('#kTytul').textContent = 'Krok ' + (i + 1) + ' z ' + k.length;
+    root.querySelector('#kPasek').style.width = ((i + 1) / k.length * 100) + '%';
+    root.querySelector('#kWstecz').classList.toggle('hidden', i === 0);
+    root.querySelector('#fZapisz').textContent = i === k.length - 1 ? 'Zapisz worek' : 'Dalej';
+    if (F.k === 'data') renderPodsum(root);
+    root.scrollTop = 0; root.querySelector('.kroki').scrollTop = 0;
+  }
+  function walidujKrok() {
+    if (F.k === 'zdj' && !F.zdjecia.length) return 'Zrób przynajmniej jedno zdjęcie.';
+    if (F.k === 'dla' && !F.dla.length) return 'Dotknij osoby, dla której to jest.';
+    if (F.k === 'roz' && !(F.od || F.do)) return 'Wybierz rozmiar (wystarczy jeden).';
+    return '';
+  }
+  function renderPodsum(root) {
+    var z = strefa(F.strefa), r = [];
+    var dla = F.rodzaj === 'Dom' && wspolna() ? wspolna().imie.replace(' (wspólne)', '') : F.dla.map(function (i) { var o = osoba(i); return o ? o.imie : '?'; }).join(', ');
+    r.push(dla || '—');
+    if (F.rodzaj !== 'Dom') { var a = F.od || F.do, b = F.do || F.od; if (a) r.push(a === b ? a : a + '–' + b); }
+    var sz = F.tagi.filter(function (t) { return SEZ4.indexOf(t) >= 0 || t === 'Cały rok'; }).join('/'); if (sz) r.push(sz);
+    if (F.pojemnik) r.push(F.pojemnik);
+    if (z) r.push(krotka(z.nazwa) + (F.polka ? (F.polka === 'Podłoga' ? ', podłoga' : ', półka ' + F.polka) : ''));
+    root.querySelector('#fPodsum').textContent = r.join(' · ');
+  }
+  function odswiezForm(root) {
+    var dom = F.rodzaj === 'Dom', ws = wspolna();
+    root.querySelector('#sDomTagi').classList.toggle('hidden', !dom);
+    root.querySelector('#sCzeka').classList.toggle('hidden', dom);
+    Array.prototype.forEach.call(root.querySelectorAll('#fRodzajF .chip'), function (c) { c.setAttribute('aria-pressed', c.dataset.rodzaj === F.rodzaj); });
+    root.querySelector('#fDla').innerHTML = S.dane.domownicy.filter(function (p) { return !ws || dom === (p.rola === 'wspolne') || (dom && !ws); }).map(function (p) { return chip('data-dla="' + e(p.id) + '"', p.imie, F.dla.indexOf(p.id) >= 0, p.kolor); }).join('');
+    var lista = F.rodzaj === 'Obuwie' ? BUTY : UBR;
+    if (lista.indexOf(F.od) < 0) F.od = ''; if (lista.indexOf(F.do) < 0) F.do = '';
+    root.querySelector('#fOd').innerHTML = opcjeSel(lista, F.od); root.querySelector('#fDo').innerHTML = opcjeSel(lista, F.do);
+    odswiezHint(root); renderDaty(root);
+  }
+  function renderRzeczy(root) {
+    root.querySelector('#fRzeczy').innerHTML = F.rzeczy.map(function (x, i) { return '<button type="button" class="chip" data-rzusun="' + i + '" aria-label="Usuń ' + e(x) + '">' + e(x) + ' ×</button>'; }).join('');
+  }
+  function dodajRzecz(root) {
+    var inp = root.querySelector('#fRzecz');
+    inp.value.split(',').forEach(function (x) { x = x.trim(); if (x && F.rzeczy.indexOf(x) < 0 && F.rzeczy.length < 40) F.rzeczy.push(x); });
+    inp.value = ''; renderRzeczy(root);
+  }
+  function odswiezHint(root) {
+    var box = root.querySelector('#fHint'); if (!box) return;
+    var ids = F.czekaNa ? [F.czekaNa] : F.dla, t = [];
+    ids.forEach(function (id) { var o = osoba(id); if (!o) return; var cur = F.rodzaj === 'Obuwie' ? o.rozmiarButy : o.rozmiarUbr; if (cur) t.push(o.imie + ': teraz ' + (F.rodzaj === 'Obuwie' ? 'buty ' : '') + cur); });
+    var r = (F.od || F.do) ? dopasowanie(workF()) : null, txt = t.join(' · ');
+    if (r) txt += (txt ? '. ' : '') + (r.t === 'pasuje' ? 'Pasuje na obecny rozmiar.' : r.t === 'zamale' ? 'To jest już za małe: rozważ „Do oddania”.' : 'Zacznie pasować ok. ' + r.rok + '.');
+    box.textContent = txt;
+  }
+  function renderPolki(root) {
+    var z = strefa(F.strefa), n = z ? z.polek : 4, l = ['Podłoga']; for (var i = 1; i <= n; i++) l.push(String(i));
+    if (l.indexOf(F.polka) < 0) F.polka = '';
+    root.querySelector('#fPolka').innerHTML = l.map(function (p) { return chip('data-polka="' + p + '"', p === 'Podłoga' ? 'Podłoga' : 'Półka ' + p, F.polka === p); }).join('');
+  }
+  function renderZdjec(root) {
+    var box = root.querySelector('#fZdj'), max = S.dane.ust.MAX_ZDJEC;
+    box.innerHTML = F.zdjecia.map(function (z, i) { return '<div class="miniatura"><img src="' + e(z.url) + '" alt="Zdjęcie ' + (i + 1) + '"><button type="button" data-fusun="' + i + '" aria-label="Usuń zdjęcie">×</button></div>'; }).join('') || '<div class="hint" style="margin:0">Brak zdjęć</div>';
+    root.querySelector('#fAparat').disabled = root.querySelector('#fGaleria').disabled = F.zdjecia.length >= max;
+  }
+  function renderMapyForm(root) {
+    root.querySelector('#fMapa').innerHTML = mapaMini({ sel: F.strefa, id: 'mapaForm' }, 38);
+    var z = strefa(F.strefa);
+    var wp = z && z.wys > 0 && F.pojemnik && S.dane.ust.POJEMNIKI_WYS[F.pojemnik] > z.wys;
+    root.querySelector('#fMiejsce').innerHTML = z ? e(krotka(z.nazwa)) + (z.wys > 0 ? ' <small style="color:var(--szary);font-weight:700">do ' + z.wys + ' cm</small>' : '') + (wp ? '<br><span style="color:var(--blad);font-size:16px">Pudełko ' + S.dane.ust.POJEMNIKI_WYS[F.pojemnik] + ' cm może się nie zmieścić.</span>' : '') : '<span style="color:var(--szary)">Dotknij miejsca na mapce</span>';
+    var sel = root.querySelector('#fStrefaSel');
+    if (sel) sel.innerHTML = '<option value="">— lub wybierz z listy —</option>' + S.dane.strefy.map(function (zz, i) { return zz.typ === 'zakaz' ? '' : '<option value="' + e(zz.id) + '"' + (F.strefa === zz.id ? ' selected' : '') + '>' + (i + 1) + '. ' + e(zz.nazwa) + '</option>'; }).join('');
+    renderPolki(root);
+  }
+  function zmniejsz(plik, maxPx) {
+    return new Promise(function (ok, nie) {
+      var url = URL.createObjectURL(plik), img = new Image();
+      img.onload = function () {
+        var maks = maxPx || 1280, sk = Math.min(1, maks / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+        c.width = Math.round(img.naturalWidth * sk); c.height = Math.round(img.naturalHeight * sk);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        c.toBlob(function (b) { b ? ok(b) : nie(new Error('Nie udało się przetworzyć zdjęcia.')); }, 'image/jpeg', 0.8);
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); nie(new Error('Nie mogę otworzyć tego pliku jako zdjęcia.')); };
+      img.src = url;
+    });
+  }
+  function doBase64(blob) {
+    return new Promise(function (ok, nie) { var r = new FileReader(); r.onload = function () { ok(String(r.result).split(',')[1]); }; r.onerror = nie; r.readAsDataURL(blob); });
+  }
+  function dodajPliki(pliki, root) {
+    var wolne = S.dane.ust.MAX_ZDJEC - F.zdjecia.length;
+    Array.prototype.slice.call(pliki, 0, wolne).reduce(function (p, plik) {
+      return p.then(function () { return zmniejsz(plik).then(function (b) { F.zdjecia.push({ id: null, blob: b, url: URL.createObjectURL(b) }); renderZdjec(root); }); });
+    }, Promise.resolve()).catch(function (er) { $('fMsg').innerHTML = '<div class="msg err">' + e(er.message) + '</div>'; });
+  }
+  function zapiszFormularz(root) {
+    var btn = root.querySelector('#fZapisz'), msg = root.querySelector('#fMsg'), dom = F.rodzaj === 'Dom', ws = wspolna();
+    function blad(t) { msg.innerHTML = '<div class="msg err" role="alert">' + e(t) + '</div>'; root.scrollTop = 0; }
+    dodajRzecz(root); F.opis = root.querySelector('#fOpis').value; F.czekaNa = dom ? '' : root.querySelector('#fCzeka').value;
+    F.od = root.querySelector('#fOd').value; F.do = root.querySelector('#fDo').value;
+    if (dom) { F.od = ''; F.do = ''; if (ws) F.dla = [ws.id]; }
+    else if (ws) F.dla = F.dla.filter(function (x) { return x !== ws.id; });
+    if (!F.zdjecia.length) return blad('Dodaj przynajmniej jedno zdjęcie.');
+    if (!F.dla.length) return blad('Wskaż, dla kogo są te rzeczy.');
+    if (!dom && !F.od && !F.do) return blad('Wybierz rozmiar (wystarczy jeden, jeśli worek ma jeden rozmiar).');
+    if (!F.od) F.od = F.do; if (!F.do) F.do = F.od;
+    var a = numr(F.od), b = numr(F.do);
+    if (a !== null && b !== null && a > b) { var tmp = F.od; F.od = F.do; F.do = tmp; }
+    else if (a === null && b === null && UBR.indexOf(F.od) > UBR.indexOf(F.do)) { var tmp2 = F.od; F.od = F.do; F.do = tmp2; }
+    var data = dataPrzypomnienia(root);
+    if (F.tryb === 'wlasna' && !data) return blad('Wybierz własną datę przypomnienia.');
+    btn.disabled = true; msg.innerHTML = '';
+    var ids = [], nowe = F.zdjecia.filter(function (z) { return !z.id; }), n = 0;
+    var p = Promise.resolve();
+    F.zdjecia.forEach(function (z) {
+      p = p.then(function () {
+        if (z.id) { ids.push(z.id); return; }
+        n++; btn.textContent = 'Wysyłam zdjęcie ' + n + ' z ' + nowe.length + '…';
+        return doBase64(z.blob).then(function (b64) { return api('wgrajZdjecie', [F.id, b64]); }).then(function (id) { z.id = id; ids.push(id); });
+      });
+    });
+    p.then(function () {
+      btn.textContent = 'Zapisuję…';
+      return api('zapiszWorek', [{ id: F.id, rodzaj: F.rodzaj, dla: F.dla, rozmiarOd: F.od, rozmiarDo: F.do, pojemnik: F.pojemnik, rzeczy: F.rzeczy, tagi: F.tagi, czekaNa: F.czekaNa, strefa: F.strefa, polka: F.polka, opis: F.opis, zdjecia: ids, przegladDo: data }]);
+    }).then(function (w) {
+      podmien(w);
+      zapamietaj('strych.ostatnie', JSON.stringify({ rodzaj: F.rodzaj, dla: dom ? [] : F.dla, strefa: F.strefa, polka: F.polka, pojemnik: F.pojemnik }));
+      zapamietaj('strych.dane', JSON.stringify({ t: Date.now(), d: S.dane }));
+      zamknijModal(); S.swiezo = w.id; S.etWybrane = null; pokazEkran(S.ekran); szczegoly(w);
+    }).catch(function (er) {
+      if (er.sesja) return wyloguj(er.message);
+      btn.disabled = false; btn.textContent = 'Zapisz worek'; blad(er.message);
+    });
+  }
+
+  /* ---------- akcje na worku ---------- */
+  function przypomnienieModal(w) {
+    F = { tagi: w.tagi, rodzaj: w.rodzaj, od: w.rozmiarOd, do: w.rozmiarDo, dla: w.dla, czekaNa: w.czekaNa, reczny: false, tryb: '', dataWl: '' };
+    var h = '<h2>Kiedy przypomnieć następnym razem?</h2><div id="fDaty"></div><div class="row" style="margin-top:14px"><button class="btn" id="przAnuluj">Anuluj</button><button class="btn primary" id="przOk">Zapisz</button></div>';
+    $('modal2').innerHTML = h; $('modal2Bg').classList.add('on');
+    var root = $('modal2'); renderDaty(root);
+    root.onclick = function (ev) { var b = ev.target.closest('[data-tryb]'); if (!b) return; F.tryb = b.dataset.tryb; F.reczny = true; renderDaty(root); };
+    $('przAnuluj').onclick = function () { $('modal2Bg').classList.remove('on'); F = null; };
+    $('przOk').onclick = function () {
+      var data = dataPrzypomnienia(root);
+      if (F.tryb === 'wlasna' && !data) return;
+      api('przejrzane', [w.id, data]).then(function (nw) { podmien(nw); $('modal2Bg').classList.remove('on'); zamknijModal(); komunikat('Zapisano przegląd worka #' + w.id + '.'); pokazEkran(S.ekran); })
+        .catch(function (er) { komunikat(er.message, true); });
+    };
+  }
+  function podmien(w) { var i = S.dane.worki.map(function (x) { return x.id; }).indexOf(w.id); if (i >= 0) S.dane.worki[i] = w; else S.dane.worki.push(w); }
+  function przeniesModal(w) {
+    var P = { strefa: w.strefa, polka: w.polka }, d = S.dane;
+    function rysuj() {
+      var z = strefa(P.strefa), n = z ? z.polek : 4, l = ['Podłoga']; for (var i = 1; i <= n; i++) l.push(String(i)); if (l.indexOf(P.polka) < 0) P.polka = '';
+      var wp = z && z.wys > 0 && w.pojemnik && d.ust.POJEMNIKI_WYS[w.pojemnik] > z.wys;
+      $('modal2').innerHTML = '<h2>Gdzie leży teraz worek #' + e(w.id) + '?</h2><div id="pMapa">' + mapa({ sel: P.strefa, id: 'mapaPrzen' }) + '</div>' +
+        '<p class="hint" style="margin:8px 0 12px">' + (z ? 'Wybrano: <b>' + e(z.nazwa) + '</b>' + (wp ? '<br><span style="color:var(--blad);font-weight:700">Uwaga: pudełko może się tu nie zmieścić (wysokość miejsca ' + z.wys + ' cm).</span>' : '') : 'Dotknij miejsca na mapce.') + '</p>' +
+        '<label for="pSel">Albo wybierz z listy</label><select id="pSel"><option value="">— wybierz miejsce —</option>' + d.strefy.map(function (zz, i) { return zz.typ === 'zakaz' ? '' : '<option value="' + e(zz.id) + '"' + (P.strefa === zz.id ? ' selected' : '') + '>' + (i + 1) + '. ' + e(zz.nazwa) + '</option>'; }).join('') + '</select>' +
+        '<label style="margin-top:16px">Która półka? (liczone od dołu)</label><div class="chips">' + l.map(function (x) { return chip('data-ppolka="' + x + '"', x === 'Podłoga' ? 'Podłoga' : 'Półka ' + x, P.polka === x); }).join('') + '</div>' +
+        '<div id="pMsg"></div><div class="stack" style="margin-top:20px"><button class="btn primary" id="pZapisz" type="button">Zapisz nowe miejsce</button><button class="btn" id="pAnuluj" type="button">Anuluj</button></div>';
+    }
+    rysuj(); $('modal2Bg').classList.add('on');
+    var root = $('modal2');
+    root.onclick = function (ev) {
+      var t = ev.target, b;
+      if ((b = t.closest('#mapaPrzen .strefa'))) { var zz = strefa(b.dataset.z); if (zz.typ === 'zakaz') { $('pMsg').innerHTML = '<div class="msg err">W tym miejscu nic nie kładziemy.</div>'; return; } P.strefa = b.dataset.z; return rysuj(); }
+      if ((b = t.closest('[data-ppolka]'))) { P.polka = P.polka === b.dataset.ppolka ? '' : b.dataset.ppolka; return rysuj(); }
+      if (t.closest('#pAnuluj')) { $('modal2Bg').classList.remove('on'); root.onclick = null; return; }
+      if (t.closest('#pZapisz')) {
+        if (!P.strefa) { $('pMsg').innerHTML = '<div class="msg err">Wybierz miejsce.</div>'; return; }
+        api('przenies', [w.id, P.strefa, P.polka]).then(function (nw) { podmien(nw); $('modal2Bg').classList.remove('on'); root.onclick = null; szczegoly(nw); komunikat('Worek #' + w.id + ' przeniesiony.'); pokazEkran(S.ekran); })
+          .catch(function (er) { $('pMsg').innerHTML = '<div class="msg err">' + e(er.message) + '</div>'; });
+      }
+    };
+    root.onchange = function (ev) { if (ev.target.id === 'pSel') { P.strefa = ev.target.value; rysuj(); } };
+  }
+  function akcja(a) {
+    var w = worek(S.biezacy); if (!w) return;
+    if (a !== 'przejrzane') $('modal2Bg').classList.remove('on');
+    if (a === 'wiecej') return wiecejModal(w);
+    if (a === 'przejrzane') return przypomnienieModal(w);
+    if (a === 'edytuj') return formularz({ id: w.id });
+    if (a === 'przenies') return przeniesModal(w);
+    if (a === 'wstaw') return formularz({ id: w.id });
+    if (a === 'etykieta') { zamknijModal(); S.etTryb = 'opis'; S.etWybrane = [w.id]; return pokazEkran('etykiety'); }
+    if (a === 'zdejmij') { if (!confirm('Potwierdź: worek #' + w.id + ' został zdjęty ze strychu. Wpis zostanie w archiwum, a etykietę można użyć ponownie.')) return;
+      return api('zdejmij', [w.id]).then(function (nw) { podmien(nw); zamknijModal(); komunikat('Worek #' + w.id + ' zdjęty ze strychu.'); pokazEkran(S.ekran); }).catch(function (er) { komunikat(er.message, true); }); }
+    if (a === 'usun') { if (!confirm('Usunąć wpis worka #' + w.id + ' na stałe? Zdjęcia zostają w folderze na Dysku.')) return;
+      return api('usun', [w.id]).then(function () { S.dane.worki = S.dane.worki.filter(function (x) { return x.id !== w.id; }); zamknijModal(); komunikat('Usunięto wpis #' + w.id + '.'); pokazEkran(S.ekran); }).catch(function (er) { komunikat(er.message, true); }); }
+  }
+
+  /* ---------- skaner (tam, gdzie przeglądarka potrafi) ---------- */
+  var strumien = null, petla = null;
+  function zatrzymajKamere() { if (petla) { cancelAnimationFrame(petla); petla = null; } if (strumien) { strumien.getTracks().forEach(function (t) { t.stop(); }); strumien = null; } }
+  function skanuj() {
+    otworzModal('<div class="glowa"><h2>Skanuj kod na worku</h2><button class="zamknij" data-zamknij aria-label="Zamknij">×</button></div><div class="skaner"><video id="kamera" playsinline muted></video><div class="celownik"></div></div><p class="hint">Skieruj aparat na kod QR. Gdy go zobaczy, sam otworzy worek.</p>');
+    var det = ('BarcodeDetector' in window) ? new BarcodeDetector({ formats: ['qr_code'] }) : null, cv = document.createElement('canvas'), cx = cv.getContext('2d', { willReadFrequently: true }), ostatni = 0;
+    function trafil(txt) { var m = /#\/w\/([A-Za-z0-9]+)/.exec(txt || ''); if (!m) return false; zatrzymajKamere(); otworzWorek(m[1]); return true; }
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 } }, audio: false }).then(function (st) {
+      strumien = st; var v = $('kamera'); v.srcObject = st; v.setAttribute('playsinline', ''); v.play();
+      (function krok(t) {
+        petla = requestAnimationFrame(krok);
+        if (!v.videoWidth || t - ostatni < 120) return; ostatni = t;
+        if (det) { det.detect(v).then(function (wyn) { if (wyn.length) trafil(wyn[0].rawValue); }).catch(function () {}); return; }
+        var sk = Math.min(1, 640 / v.videoWidth); cv.width = Math.round(v.videoWidth * sk); cv.height = Math.round(v.videoHeight * sk);
+        cx.drawImage(v, 0, 0, cv.width, cv.height);
+        var r = window.jsQR && jsQR(cx.getImageData(0, 0, cv.width, cv.height).data, cv.width, cv.height, { inversionAttempts: 'dontInvert' });
+        if (r) trafil(r.data);
+      })(0);
+    }).catch(function () { $('modal').insertAdjacentHTML('beforeend', '<div class="msg err">Aplikacja nie ma dostępu do aparatu. Zeskanuj kod zwykłym aparatem telefonu albo wpisz numer worka w polu szukania.</div>'); });
+  }
+
+  /* ---------- logowanie ---------- */
+  function wyloguj(powod) {
+    S.k = null; S.kto = null; S.dane = null; zapamietaj('strych.k', null); zapamietaj('strych.kto', null); zapamietaj('strych.dane', null);
+    $('kto').innerHTML = ''; zamknijModal(); pokazEkran('login');
+    if (powod) komunikat(powod, true);
+  }
+  function wyborOsoby() {
+    var h = '<div class="glowa"><h2>Kim jesteś?</h2></div><div class="stack">' + S.dane.domownicy.map(function (p) { return '<button class="btn" data-kim="' + e(p.id) + '"><span class="kropka" style="display:inline-block;width:10px;height:10px;border-radius:50%;background:' + p.kolor + ';margin-right:8px"></span>' + e(p.imie) + '</button>'; }).join('') + '</div><p class="hint">Dzięki temu filtr „Moje” pokazuje tylko Twoje ubrania, a historia zmian wie, kto co zrobił.</p>';
+    $('modal2').innerHTML = h; $('modal2Bg').classList.add('on');
+  }
+  function start() {
+    var par = new URLSearchParams(location.search), kod = par.get('k');
+    if (kod) { zapamietaj('strych.k', kod.trim()); history.replaceState(null, '', bazaUrl() + location.hash); }
+    S.k = odczytaj('strych.k'); S.kto = odczytaj('strych.kto');
+    if (!S.k) { pokazEkran('login'); return; }
+    pokazEkran('home'); komunikat('Wczytuję…');
+    wczytaj().then(function () {
+      $('komunikat').innerHTML = '';
+      if (!S.kto) wyborOsoby();
+      renderWszystko(); obsluzHash();
+    }).catch(function (er) {
+      if (er.sesja) return wyloguj(er.message);
+      komunikat('Nie udało się wczytać danych: ' + er.message, true);
+    });
+  }
+  function obsluzHash() {
+    var m = /^#\/w\/([A-Za-z0-9]+)$/.exec(location.hash);
+    if (m && S.dane && S.kto) otworzWorek(m[1]);
+  }
+
+  /* ---------- zdarzenia ---------- */
+  document.addEventListener('click', function (ev) {
+    var t = ev.target, b;
+    if (t.closest('[data-zamknij]')) return zamknijModal();
+    if ((b = t.closest('[data-kim]'))) { S.kto = b.dataset.kim; zapamietaj('strych.kto', S.kto); $('modal2Bg').classList.remove('on'); renderWszystko(); return; }
+    if ((b = t.closest('#kto'))) return wyborOsoby();
+    if ((b = t.closest('#nav button'))) { S.edytujPlan = false; return pokazEkran(b.dataset.e); }
+    if ((b = t.closest('[data-akcja]'))) return akcja(b.dataset.akcja);
+    if ((b = t.closest('[data-idz]'))) return pokazEkran(b.dataset.idz);
+    if (t.closest('#wstecz')) return pokazEkran(RODZIC[S.ekran] || 'home');
+    if (t.closest('#planGotowy')) return wstawPlanStrychu(UKLAD_PROSTY);
+    if (t.closest('#planSzczegol')) return wstawPlanStrychu(UKLAD);
+    if (t.closest('#rozZapisz')) return zapiszRozmiary();
+    if (t.closest('#rozDorosli')) { S.pokazDoroslych = !S.pokazDoroslych; return renderRoz(); }
+    if (t.closest('#rzutWgraj')) return $('inRzut').click();
+    if (t.closest('#rzutUsun')) { if (!confirm('Usunąć rzut z planu? Miejsca zostaną.')) return; return api('ustawRzut', ['', 0]).then(function () { S.dane.ust.RZUT_ID = ''; S.dane.ust.RZUT_PROP = 0; renderStrych(); podlaczRysowanie(); }).catch(function (er) { komunikat(er.message, true); }); }
+    if (t.closest('#pojZapisz')) {
+      var op = {}, wy = {};
+      Array.prototype.forEach.call(document.querySelectorAll('input[data-poj]'), function (i) { op[i.dataset.poj] = i.value; });
+      Array.prototype.forEach.call(document.querySelectorAll('input[data-pojw]'), function (i) { wy[i.dataset.pojw] = i.value; });
+      return api('ustawPojemniki', [op, wy]).then(function (x) { S.dane.ust.POJEMNIKI = x.opisy; S.dane.ust.POJEMNIKI_WYS = x.wys; komunikat('Zapisano pojemniki.'); }).catch(function (er) { komunikat(er.message, true); });
+    }
+    if ((b = t.closest('[data-otworz]'))) return otworzWorek(b.dataset.otworz);
+    if ((b = t.closest('[data-szybka]'))) { S.biezacy = b.dataset.id; return akcja(b.dataset.szybka); }
+    if ((b = t.closest('[data-szos]'))) { S.sz.osoba = b.dataset.szos; return renderSzukam(); }
+    if ((b = t.closest('[data-szrod]'))) { S.sz.rodzaj = b.dataset.szrod; return renderSzukam(); }
+    if ((b = t.closest('[data-szsez]'))) { S.sz.sezon = b.dataset.szsez; return renderSzukam(); }
+    if (t.closest('[data-szzd]')) { S.sz.zdjete = !S.sz.zdjete; return renderSzukam(); }
+    if (t.closest('#szPokaz')) { S.sz.q = $('szQ').value; S.wiecejWyn = false; return pokazEkran('wyniki'); }
+    if (t.closest('#szWyczysc')) { S.sz = { osoba: '', rodzaj: '', sezon: '', rozmiar: '', q: '', zdjete: false }; return renderSzukam(); }
+    if (t.closest('#wiecejWyn')) { S.wiecejWyn = true; return renderWyniki(); }
+    if ((b = t.closest('.worek[data-id]'))) return otworzWorek(b.dataset.id);
+    if (t.closest('#dodaj')) return formularz({ id: normId(String(nastepnyWolny())) });
+    if (t.closest('#skan')) return skanuj();
+    if (t.closest('#loginOk')) { var k = $('kod').value.trim(); if (!k) return; zapamietaj('strych.k', k); return start(); }
+    if (t.closest('#wyloguj')) return wyloguj();
+    if (t.closest('#kopiujLink')) { try { navigator.clipboard.writeText(S.linkZaproszenia); komunikat('Link skopiowany.'); } catch (x) { prompt('Skopiuj link:', S.linkZaproszenia); } return; }
+    // plan strychu
+    if (t.closest('#planEdytuj')) { S.edytujPlan = !S.edytujPlan; S.wybranaStrefa = ''; renderStrych(); podlaczRysowanie(); return; }
+    if (t.closest('#szybkiStart')) return zapiszStrefy([{ nazwa: 'Regał lewy', x: 3, y: 8, w: 18, h: 70, polek: 4 }, { nazwa: 'Regał prawy', x: 79, y: 8, w: 18, h: 70, polek: 4 }, { nazwa: 'Środek', x: 26, y: 20, w: 48, h: 45, polek: 1 }, { nazwa: 'Przy włazie', x: 26, y: 72, w: 48, h: 22, polek: 1 }]);
+    if ((b = t.closest('[data-zmien]'))) { var zz = strefa(b.dataset.zmien); return pytajStrefe('Miejsce', zz.nazwa, zz.polek, function (n, pk, zd, ty, wy) { zapiszStrefy(S.dane.strefy.map(function (x) { return x.id === zz.id ? strefaZ(x, { nazwa: n, polek: pk, zdjecie: zd, typ: ty, wys: wy }) : x; })); }, zz.zdjecie, zz.typ, zz.wys); }
+    if ((b = t.closest('[data-usunz]'))) { var uz = strefa(b.dataset.usunz), ile = S.dane.worki.filter(function (w) { return w.strefa === uz.id && w.status === 'strych'; }).length;
+      if (!confirm('Usunąć strefę „' + uz.nazwa + '”?' + (ile ? ' ' + ile + ' worków straci lokalizację.' : ''))) return;
+      return zapiszStrefy(S.dane.strefy.filter(function (x) { return x.id !== uz.id; })); }
+    if ((b = t.closest('[data-lz]'))) return pokazStrefe(b.dataset.lz);
+    if (t.closest('#legendaBtn')) return legendaModal();
+    if ((b = t.closest('#mapaGlowna .strefa')) && !S.edytujPlan) return pokazStrefe(b.dataset.z);
+    if ((b = t.closest('#mapaGlowna .strefa')) && S.edytujPlan) { var zs = strefa(b.dataset.z); return pytajStrefe('Miejsce', zs.nazwa, zs.polek, function (n, pk, zd, ty, wy) { zapiszStrefy(S.dane.strefy.map(function (x) { return x.id === zs.id ? strefaZ(x, { nazwa: n, polek: pk, zdjecie: zd, typ: ty, wys: wy }) : x; })); }, zs.zdjecie, zs.typ, zs.wys); }
+    // etykiety
+    if (t.closest('#etDrukuj')) return drukuj();
+    if ((b = t.closest('[data-ettryb]'))) { S.etTryb = b.dataset.ettryb; return renderEtykiety(); }
+    if (t.closest('#etNic')) { S.etWybrane = []; return renderEtykiety(); }
+    // ustawienia
+    if (t.closest('#domDodaj')) { S.edytowani.push({ id: '', imie: 'Nowa osoba', kolor: PALETA[S.edytowani.length % PALETA.length], email: '', rokUr: '', rola: 'osoba', rozmiarUbr: '', rozmiarButy: '', rozmiarData: '' }); return renderUstZEdycji(); }
+    if ((b = t.closest('[data-kolor]'))) { S.edytowani[+b.dataset.di].kolor = b.dataset.kolor; return renderUstZEdycji(); }
+    if ((b = t.closest('[data-dusun]'))) { S.edytowani.splice(+b.dataset.dusun, 1); return renderUstZEdycji(); }
+    if (t.closest('#domZapisz')) return api('zapiszDomownikow', [S.edytowani]).then(function (l) { S.dane.domownicy = l; komunikat('Zapisano domowników.'); renderUst(); }).catch(function (er) { komunikat(er.message, true); });
+    if (t.closest('#planZapisz')) return api('ustawPlan', [$('planSzer').value, $('planDl').value]).then(function (p) { S.dane.ust.PLAN_SZER = p.PLAN_SZER; S.dane.ust.PLAN_DL = p.PLAN_DL; komunikat('Zapisano wymiary.'); }).catch(function (er) { komunikat(er.message, true); });
+    // formularz worka
+    var root = $('modal');
+    if (F && root.contains(t) && F.zdjecia) {
+      if ((b = t.closest('[data-rodzaj]'))) {
+        var nowy = b.dataset.rodzaj, ws2 = wspolna();
+        if (ws2 && nowy === 'Dom') F.dla = [ws2.id]; else if (ws2 && F.rodzaj === 'Dom') F.dla = [];
+        F.rodzaj = nowy; odswiezForm(root); return pokazKrok(root);
+      }
+      if ((b = t.closest('#fDla [data-dla]'))) { var i = F.dla.indexOf(b.dataset.dla); if (i >= 0) F.dla.splice(i, 1); else F.dla.push(b.dataset.dla); b.setAttribute('aria-pressed', i < 0); odswiezHint(root); return renderDaty(root); }
+      if ((b = t.closest('[data-tag]'))) {
+        var tg = b.dataset.tag, j = F.tagi.indexOf(tg);
+        if (j >= 0) F.tagi.splice(j, 1);
+        else if (tg === 'Cały rok') F.tagi = F.tagi.filter(function (x) { return SEZ4.indexOf(x) < 0; }).concat([tg]);
+        else { if (SEZ4.indexOf(tg) >= 0) F.tagi = F.tagi.filter(function (x) { return x !== 'Cały rok'; }); F.tagi.push(tg); }
+        Array.prototype.forEach.call(root.querySelectorAll('[data-tag]'), function (c) { c.setAttribute('aria-pressed', F.tagi.indexOf(c.dataset.tag) >= 0); });
+        return renderDaty(root);
+      }
+      if ((b = t.closest('#fPoj [data-poj]'))) { F.pojemnik = F.pojemnik === b.dataset.poj ? '' : b.dataset.poj; Array.prototype.forEach.call(root.querySelectorAll('#fPoj .chip'), function (c) { c.setAttribute('aria-pressed', c.dataset.poj === F.pojemnik); }); return; }
+      if ((b = t.closest('[data-tryb]'))) { F.tryb = b.dataset.tryb; F.reczny = true; return renderDaty(root); }
+      if ((b = t.closest('[data-polka]'))) { F.polka = F.polka === b.dataset.polka ? '' : b.dataset.polka; return renderPolki(root); }
+      if ((b = t.closest('#mapaForm .strefa'))) { var zf = strefa(b.dataset.z); if (zf && zf.typ === 'zakaz') { $('fMsg').innerHTML = '<div class="msg err" role="alert">W miejscu „' + e(zf.nazwa) + '” nic nie kładziemy. Wybierz inne.</div>'; root.scrollTop = 0; return; } $('fMsg').innerHTML = ''; F.strefa = F.strefa === b.dataset.z ? '' : b.dataset.z; return renderMapyForm(root); }
+      if ((b = t.closest('[data-rzusun]'))) { F.rzeczy.splice(+b.dataset.rzusun, 1); return renderRzeczy(root); }
+      if (t.closest('#fRzeczDodaj')) return dodajRzecz(root);
+      if ((b = t.closest('[data-fusun]'))) { F.zdjecia.splice(+b.dataset.fusun, 1); return renderZdjec(root); }
+      if (t.closest('#fAparat')) return root.querySelector('#inAparat').click();
+      if (t.closest('#fGaleria')) return root.querySelector('#inGaleria').click();
+      if (t.closest('#fZapiszTeraz')) return zapiszFormularz(root);
+      if (t.closest('#kWstecz')) { var k2 = krokiAktywne(), i2 = k2.indexOf(F.k); if (i2 > 0) { F.k = k2[i2 - 1]; $('fMsg').innerHTML = ''; pokazKrok(root); } return; }
+      if (t.closest('#fZapisz')) {
+        var kk = krokiAktywne();
+        if (F.k === kk[kk.length - 1]) return zapiszFormularz(root);
+        var bl = walidujKrok();
+        if (bl) { $('fMsg').innerHTML = '<div class="msg err" role="alert" style="padding:10px 14px;font-size:17px;margin-bottom:8px">' + e(bl) + '</div>'; return; }
+        $('fMsg').innerHTML = ''; F.k = kk[kk.indexOf(F.k) + 1]; return pokazKrok(root);
+      }
+    }
+  });
+  function renderUstZEdycji() {   // przerysowanie listy domowników bez gubienia wpisanych zmian
+    var kopia = S.edytowani; var d = S.dane; var stare = d.domownicy;
+    d.domownicy = kopia; renderUst(); S.edytowani = kopia; d.domownicy = stare;
+  }
+  document.addEventListener('input', function (ev) {
+    var t = ev.target;
+    if (t.id === 'szQ') S.sz.q = t.value;
+    if (t.dataset && t.dataset.di !== undefined && t.dataset.p) S.edytowani[+t.dataset.di][t.dataset.p] = t.value;
+    if (t.id === 'etOd' || t.id === 'etIle' || t.id === 'etPoz') renderEtykiety();
+  });
+  document.addEventListener('change', function (ev) {
+    var t = ev.target;
+    if (t.id === 'inAparat' || t.id === 'inGaleria') { dodajPliki(t.files, $('modal')); t.value = ''; }
+    if (t.dataset && t.dataset.et) { var id = t.dataset.et, i = (S.etWybrane = S.etWybrane || []).indexOf(id); if (t.checked && i < 0) S.etWybrane.push(id); if (!t.checked && i >= 0) S.etWybrane.splice(i, 1); renderEtykiety(); }
+    if (t.id === 'szRozm') S.sz.rozmiar = t.value;
+    if (t.id === 'fStrefaSel' && F && F.zdjecia) { F.strefa = t.value; $('fMsg').innerHTML = ''; renderMapyForm($('modal')); }
+    if (t.id === 'inRzut') { if (t.files[0]) wgrajRzut(t.files[0]); t.value = ''; }
+    if (F && F.zdjecia && $('modal').contains(t)) {
+      if (t.id === 'fOd') { F.od = t.value; odswiezHint($('modal')); renderDaty($('modal')); }
+      if (t.id === 'fDo') { F.do = t.value; odswiezHint($('modal')); renderDaty($('modal')); }
+      if (t.id === 'fCzeka') { F.czekaNa = t.value; odswiezHint($('modal')); renderDaty($('modal')); }
+    }
+  });
+  $('modalBg').addEventListener('click', function (ev) { if (ev.target === $('modalBg') && !F) zamknijModal(); });
+  window.addEventListener('hashchange', obsluzHash);
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' && ev.target.id === 'fRzecz') { ev.preventDefault(); dodajRzecz($('modal')); } });
+  $('kod').addEventListener('keydown', function (ev) { if (ev.key === 'Enter') $('loginOk').click(); });
+
+  if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) $('skan').classList.remove('hidden');
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+  start();
+})();
+</script>
+</body>
+</html>

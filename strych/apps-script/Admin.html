@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Strych: edytor worków</title>
+<style>
+  :root{--tekst:#14213D;--szary:#5A6578;--linia:#D5DEEB;--tlo:#F2F6FB;--biel:#fff;--glowny:#1F6FEB;--blad:#C62828;--ok:#12805C}
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0}
+  body{font:15px/1.4 -apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--tekst);background:var(--tlo)}
+  #app{display:flex;height:100%}
+  aside{width:400px;flex:0 0 400px;background:var(--biel);border-right:1px solid var(--linia);display:flex;flex-direction:column}
+  .bar{display:flex;gap:8px;padding:10px;border-bottom:1px solid var(--linia)}
+  input,select,textarea,button{font:inherit;color:inherit}
+  input[type=text],input[type=search],input[type=date],select,textarea{width:100%;padding:8px 10px;border:1px solid var(--linia);border-radius:8px;background:#fff}
+  textarea{min-height:80px;resize:vertical}
+  button{border:1px solid var(--glowny);background:#fff;color:var(--glowny);border-radius:8px;padding:8px 14px;font-weight:700;cursor:pointer}
+  button.g{background:var(--glowny);color:#fff}
+  button.d{border-color:var(--blad);color:var(--blad)}
+  button:disabled{opacity:.5;cursor:default}
+  .filtry{display:flex;gap:8px;padding:8px 10px;border-bottom:1px solid var(--linia)}
+  #lista{flex:1;overflow:auto}
+  .wiersz{display:grid;grid-template-columns:54px 1fr auto;gap:8px;padding:9px 12px;border-bottom:1px solid #EEF2F8;cursor:pointer;align-items:center}
+  .wiersz:hover{background:#F6F9FE} .wiersz.akt{background:#E7F0FF}
+  .wiersz b{font-size:15px} .wiersz small{display:block;color:var(--szary)}
+  .nr{font-weight:800;color:var(--glowny)}
+  .znacznik{font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:#EEF1F5;color:var(--szary)}
+  .znacznik.zd{background:#FFF1D6;color:#B45309}
+  main{flex:1;overflow:auto;padding:18px 22px}
+  main h2{margin:0 0 14px;font-size:20px}
+  .pusto{color:var(--szary);padding:40px 10px;text-align:center}
+  .siatka{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px;margin-bottom:14px}
+  .pole label{display:block;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--szary);margin-bottom:4px}
+  .szeroko{grid-column:1/-1}
+  .opcje{display:flex;flex-wrap:wrap;gap:6px 14px}
+  .opcje label{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:400;text-transform:none;letter-spacing:0;color:var(--tekst);margin:0}
+  .foto{display:flex;gap:8px;flex-wrap:wrap}
+  .foto div{position:relative}
+  .foto img{width:90px;height:90px;object-fit:cover;border-radius:8px;background:#DFE7F2;display:block}
+  .foto button{position:absolute;top:2px;right:2px;padding:0;width:22px;height:22px;border-radius:50%;background:var(--tekst);color:#fff;border:0;line-height:1}
+  .akcje{display:flex;gap:10px;margin-top:8px;padding-top:14px;border-top:1px solid var(--linia);position:sticky;bottom:0;background:var(--tlo)}
+  .komunikat{padding:10px 14px;border-radius:8px;margin-bottom:12px;font-weight:600}
+  .komunikat.ok{background:#E1F5EC;color:var(--ok)} .komunikat.err{background:#FDEAEA;color:var(--blad)}
+  .mala{font-size:12px;color:var(--szary)}
+</style>
+</head>
+<body>
+<div id="app">
+  <aside>
+    <div class="bar"><input type="search" id="q" placeholder="Szukaj: numer, osoba, rzecz, miejsce"><button class="g" id="nowy">+ Nowy</button></div>
+    <div class="filtry"><select id="fStatus"><option value="">Wszystkie</option><option value="strych">Na strychu</option><option value="zdjete">Zabrane</option></select><select id="fOsoba"></select></div>
+    <div id="lista"></div>
+  </aside>
+  <main id="edytor"><div class="pusto">Ładuję dane…</div></main>
+</div>
+<script>
+(function () {
+  'use strict';
+  var D = null, W = null, nowy = false;
+  var SEZ = ['Wiosna', 'Lato', 'Jesień', 'Zima', 'Cały rok'], STAT = ['Wyrośnięte', 'Do oddania'], DOM = ['Firany', 'Pościel', 'Materiały', 'Koce', 'Inne domowe'];
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s === null || s === undefined ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function g(fn, args, ok, fail) { google.script.run.withSuccessHandler(ok).withFailureHandler(fail || blad)[fn].apply(google.script.run, args || []); }
+  function blad(er) { komunikat((er && er.message ? er.message : String(er)).replace(/^Error:\s*/, ''), true); }
+  function komunikat(t, err) { var el = $('km'); if (!el) return; el.className = 'komunikat ' + (err ? 'err' : 'ok'); el.textContent = t; el.scrollIntoView({ block: 'nearest' }); }
+  function osoba(id) { for (var i = 0; i < D.domownicy.length; i++) if (D.domownicy[i].id === id) return D.domownicy[i]; return null; }
+  function strefa(id) { for (var i = 0; i < D.strefy.length; i++) if (D.strefy[i].id === id) return D.strefy[i]; return null; }
+  function worek(id) { for (var i = 0; i < D.worki.length; i++) if (D.worki[i].id === id) return D.worki[i]; return null; }
+  function imiona(w) { return w.dla.map(function (i) { var o = osoba(i); return o ? o.imie : '?'; }).join(', '); }
+  function miejsce(w) { var z = strefa(w.strefa); return (z ? z.nazwa : '') + (w.polka ? (z ? ', ' : '') + (w.polka === 'Podłoga' ? 'podłoga' : 'półka ' + w.polka) : ''); }
+  function foto(id, sz) { return 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w' + sz; }
+  function nastepnyNr() { var m = 0; D.worki.forEach(function (w) { if (/^\d+$/.test(w.id)) m = Math.max(m, +w.id); }); return ('000' + (m + 1)).slice(-3); }
+
+  function renderLista() {
+    var q = $('q').value.trim().toLowerCase(), st = $('fStatus').value, os = $('fOsoba').value;
+    var l = D.worki.filter(function (w) {
+      if (st && w.status !== st) return false;
+      if (os && w.dla.indexOf(os) < 0 && w.czekaNa !== os) return false;
+      if (!q) return true;
+      return [w.id, imiona(w), w.rozmiar, w.rzeczy.join(' '), w.tagi.join(' '), miejsce(w), w.opis].join(' ').toLowerCase().indexOf(q) >= 0;
+    }).sort(function (a, b) { return a.id < b.id ? -1 : 1; });
+    $('lista').innerHTML = l.length ? l.map(function (w) {
+      return '<div class="wiersz' + (W && W.id === w.id && !nowy ? ' akt' : '') + '" data-id="' + esc(w.id) + '"><span class="nr">#' + esc(w.id) + '</span><span><b>' + esc(imiona(w)) + '</b><small>' + esc([w.rodzaj, w.rozmiar, miejsce(w)].filter(Boolean).join(' · ')) + '</small></span>' + (w.status === 'strych' ? '' : '<span class="znacznik zd">zabrany</span>') + '</div>'; }).join('') : '<div class="pusto">Brak wyników</div>';
+  }
+  function opcje(lista, wybrane, nazwa, typ) {
+    return lista.map(function (x) { return '<label><input type="' + (typ || 'checkbox') + '" name="' + nazwa + '" value="' + esc(x) + '"' + (wybrane.indexOf(x) >= 0 ? ' checked' : '') + '>' + esc(x) + '</label>'; }).join('');
+  }
+  function renderForm() {
+    var w = W, z = strefa(w.strefa);
+    var h = '<div id="km"></div><h2>' + (nowy ? 'Nowy worek' : 'Worek #' + esc(w.id)) + '</h2><div class="siatka">';
+    h += '<div class="pole"><label>Numer</label><input type="text" id="fId" value="' + esc(w.id) + '"' + (nowy ? '' : ' disabled') + '></div>';
+    h += '<div class="pole"><label>Status</label><select id="fStatusW"><option value="strych"' + (w.status === 'strych' ? ' selected' : '') + '>na strychu</option><option value="zdjete"' + (w.status === 'zdjete' ? ' selected' : '') + '>zabrany ze strychu</option></select></div>';
+    h += '<div class="pole szeroko"><label>Dla kogo</label><div class="opcje">' + D.domownicy.map(function (o) { return '<label><input type="checkbox" name="dla" value="' + esc(o.id) + '"' + (w.dla.indexOf(o.id) >= 0 ? ' checked' : '') + '>' + esc(o.imie) + '</label>'; }).join('') + '</div></div>';
+    h += '<div class="pole"><label>Rodzaj</label><select id="fRodzaj">' + D.rodzaje.map(function (r) { return '<option' + (w.rodzaj === r ? ' selected' : '') + '>' + esc(r) + '</option>'; }).join('') + '</select></div>';
+    h += '<div class="pole"><label>Pudełko</label><select id="fPoj"><option value="">—</option>' + D.pojemniki.map(function (r) { return '<option' + (w.pojemnik === r ? ' selected' : '') + '>' + esc(r) + '</option>'; }).join('') + '</select></div>';
+    h += '<div class="pole"><label>Rozmiar od</label><input type="text" id="fOd" value="' + esc(w.rozmiarOd) + '" placeholder="np. 128 albo M"></div><div class="pole"><label>Rozmiar do</label><input type="text" id="fDo" value="' + esc(w.rozmiarDo) + '" placeholder="np. 134"></div>';
+    h += '<div class="pole szeroko"><label>Sezon i status</label><div class="opcje">' + opcje(SEZ.concat(STAT), w.tagi, 'tag') + '</div></div>';
+    h += '<div class="pole szeroko"><label>Dom (firany, pościel…)</label><div class="opcje">' + opcje(DOM, w.tagi, 'tag') + '</div></div>';
+    h += '<div class="pole"><label>Miejsce</label><select id="fStrefa"><option value="">— brak —</option>' + D.strefy.map(function (s, i) { return '<option value="' + esc(s.id) + '"' + (w.strefa === s.id ? ' selected' : '') + (s.typ === 'zakaz' ? ' disabled' : '') + '>' + (i + 1) + '. ' + esc(s.nazwa) + (s.typ === 'zakaz' ? ' (zakaz)' : '') + (s.wys > 0 ? ' [do ' + s.wys + ' cm]' : '') + '</option>'; }).join('') + '</select></div>';
+    h += '<div class="pole"><label>Półka</label><input type="text" id="fPolka" value="' + esc(w.polka) + '" placeholder="Podłoga, 1, 2…"></div>';
+    h += '<div class="pole"><label>Czeka na</label><select id="fCzeka"><option value="">nikt</option>' + D.domownicy.filter(function (o) { return o.rola !== 'wspolne'; }).map(function (o) { return '<option value="' + esc(o.id) + '"' + (w.czekaNa === o.id ? ' selected' : '') + '>' + esc(o.imie) + '</option>'; }).join('') + '</select></div>';
+    h += '<div class="pole"><label>Przypomnienie</label><input type="date" id="fPrzegl" value="' + esc(w.przegladDo) + '"></div>';
+    h += '<div class="pole"><label>Włożony</label><input type="date" id="fWst" value="' + esc(w.wstawiono) + '"></div><div class="pole"><label>Sprawdzony</label><input type="date" id="fPrzej" value="' + esc(w.przejrzano) + '"></div>';
+    h += '<div class="pole szeroko"><label>Pojedyncze rzeczy (każda w osobnym wierszu)</label><textarea id="fRzeczy">' + esc(w.rzeczy.join('\n')) + '</textarea></div>';
+    h += '<div class="pole szeroko"><label>Dopisek</label><input type="text" id="fOpis" value="' + esc(w.opis) + '"></div>';
+    h += '<div class="pole szeroko"><label>Zdjęcia (do ' + D.maxZdjec + ')</label><div class="foto" id="fFoto"></div><div style="margin-top:8px"><input type="file" id="fPlik" accept="image/*"> <span class="mala" id="fPlikInfo"></span></div></div>';
+    h += '</div><div class="akcje"><button class="g" id="zapisz">Zapisz</button>' + (nowy ? '' : '<button class="d" id="usun">Usuń</button>') + (!nowy && D.appUrl ? '<a href="' + esc(D.appUrl) + '#/w/' + esc(w.id) + '" target="_blank" style="margin-left:auto;align-self:center">Otwórz w aplikacji</a>' : '') + '</div>';
+    $('edytor').innerHTML = h; renderFoto();
+  }
+  function renderFoto() {
+    $('fFoto').innerHTML = W.zdjecia.map(function (id, i) { return '<div><img src="' + foto(id, 200) + '" alt=""><button data-fusun="' + i + '" title="Usuń zdjęcie">×</button></div>'; }).join('') || '<span class="mala">Brak zdjęć</span>';
+  }
+  function zbierz() {
+    function wart(name) { return Array.prototype.map.call(document.querySelectorAll('input[name=' + name + ']:checked'), function (x) { return x.value; }); }
+    return { id: $('fId').value.trim(), status: $('fStatusW').value, dla: wart('dla'), rodzaj: $('fRodzaj').value, pojemnik: $('fPoj').value, rozmiarOd: $('fOd').value.trim(), rozmiarDo: $('fDo').value.trim(),
+      tagi: wart('tag'), strefa: $('fStrefa').value, polka: $('fPolka').value.trim(), czekaNa: $('fCzeka').value, przegladDo: $('fPrzegl').value, wstawiono: $('fWst').value, przejrzano: $('fPrzej').value,
+      rzeczy: $('fRzeczy').value.split('\n').map(function (x) { return x.trim(); }).filter(Boolean), opis: $('fOpis').value.trim(), zdjecia: W.zdjecia.slice() };
+  }
+  function zmniejsz(plik) {
+    return new Promise(function (ok, nie) {
+      var url = URL.createObjectURL(plik), img = new Image();
+      img.onload = function () { var sk = Math.min(1, 1280 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * sk); c.height = Math.round(img.naturalHeight * sk); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); ok(c.toDataURL('image/jpeg', 0.8).split(',')[1]); };
+      img.onerror = function () { nie(new Error('To nie jest zdjęcie.')); }; img.src = url;
+    });
+  }
+  function otworz(id) { W = JSON.parse(JSON.stringify(worek(id))); nowy = false; renderForm(); renderLista(); }
+  function nowyWorek() {
+    W = { id: nastepnyNr(), status: 'strych', dla: [], rodzaj: 'Odzież', rozmiarOd: '', rozmiarDo: '', pojemnik: '', tagi: [], czekaNa: '', strefa: '', polka: '', opis: '', rzeczy: [], zdjecia: [], wstawiono: D.dzis, przegladDo: '', przejrzano: '' };
+    nowy = true; renderForm(); renderLista();
+  }
+  document.addEventListener('click', function (ev) {
+    var t = ev.target, b;
+    if ((b = t.closest('.wiersz'))) return otworz(b.dataset.id);
+    if (t.closest('#nowy')) return nowyWorek();
+    if ((b = t.closest('[data-fusun]'))) { W.zdjecia.splice(+b.dataset.fusun, 1); return renderFoto(); }
+    if (t.closest('#zapisz')) {
+      var btn = $('zapisz'); btn.disabled = true; btn.textContent = 'Zapisuję…';
+      var o = zbierz(); W.zdjecia = o.zdjecia;
+      g('adminZapisz', [o], function (w) {
+        var i = D.worki.map(function (x) { return x.id; }).indexOf(w.id); if (i >= 0) D.worki[i] = w; else D.worki.push(w);
+        nowy = false; W = JSON.parse(JSON.stringify(w)); renderForm(); renderLista(); komunikat('Zapisano worek #' + w.id + '.');
+      }, function (er) { btn.disabled = false; btn.textContent = 'Zapisz'; blad(er); });
+      return;
+    }
+    if (t.closest('#usun')) {
+      if (!confirm('Usunąć worek #' + W.id + ' na stałe? Zdjęcia zostaną na Dysku.')) return;
+      g('adminUsun', [W.id], function () { D.worki = D.worki.filter(function (x) { return x.id !== W.id; }); W = null; $('edytor').innerHTML = '<div class="pusto">Usunięto.</div>'; renderLista(); });
+    }
+  });
+  document.addEventListener('change', function (ev) {
+    var t = ev.target;
+    if (t.id === 'fPlik' && t.files[0]) {
+      if (W.zdjecia.length >= D.maxZdjec) { komunikat('Maksymalnie ' + D.maxZdjec + ' zdjęcia.', true); t.value = ''; return; }
+      var info = $('fPlikInfo'); info.textContent = 'Wysyłam…';
+      zmniejsz(t.files[0]).then(function (b64) { g('adminZdjecie', [$('fId').value.trim() || 'ADMIN', b64], function (id) { W.zdjecia.push(id); info.textContent = ''; renderFoto(); }, function (er) { info.textContent = ''; blad(er); }); })
+        .catch(function (er) { info.textContent = ''; blad(er); });
+      t.value = '';
+    }
+    if (t.id === 'fStatus' || t.id === 'fOsoba') renderLista();
+  });
+  document.addEventListener('input', function (ev) { if (ev.target.id === 'q') renderLista(); });
+  g('adminStart', [], function (d) {
+    D = d; $('fOsoba').innerHTML = '<option value="">Wszyscy</option>' + D.domownicy.map(function (o) { return '<option value="' + esc(o.id) + '">' + esc(o.imie) + '</option>'; }).join('');
+    $('edytor').innerHTML = '<div class="pusto">Wybierz worek z listy albo dodaj nowy.</div>'; renderLista();
+  }, function (er) { $('edytor').innerHTML = '<div class="komunikat err">Nie udało się wczytać danych: ' + esc(er && er.message) + '</div>'; });
+})();
+</script>
+</body>
+</html>
